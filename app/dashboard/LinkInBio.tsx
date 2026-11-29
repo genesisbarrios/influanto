@@ -742,6 +742,8 @@ const LinkInBio = () => {
                     className="dash-btn dash-btn--primary dash-btn--lg"
                     style={{ fontFamily: linkInBio?.font || 'inherit' }}
                     href={`https://influanto.com/${user.username}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     Visit
                   </a>

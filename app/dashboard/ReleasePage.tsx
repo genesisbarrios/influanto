@@ -1283,7 +1283,7 @@ const removeCustomLink = (index: number) => {
                         </button>
                         <button
                           className="btn btn-secondary btn-xs sm:btn-sm"
-                          onClick={() => window.location.href = `/${page.pageType === "epk" ? "epk" : "release"}/${page.slug}`}
+                          onClick={() => window.open(`/${page.pageType === "epk" ? "epk" : "release"}/${page.slug}`, "_blank", "noopener,noreferrer")}
                           style={{ fontFamily: page.font || 'inherit' }}
                         >
                           Visit
