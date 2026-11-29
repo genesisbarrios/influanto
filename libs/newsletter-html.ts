@@ -86,6 +86,28 @@ const SOCIAL_META: Record<keyof SocialLinks, { label: string; icon: string }> = 
 };
 
 const ICON_BASE = "https://www.influanto.com/social-icons/";
+const STREAMING_ICON_BASE = "https://www.influanto.com/streaming-icons/";
+
+// Streaming platforms: a link to one gets that platform's logo and its name in
+// the platform's color. Matched by URL host first, then by the link's name.
+const STREAMING_PLATFORMS: { label: string; icon: string; color: string; host: RegExp; name: RegExp }[] = [
+  { label: "Spotify", icon: "spotify.png", color: "#1DB954", host: /(^|\.)spotify\.(com|link)$|^spoti\.fi$/, name: /spotify/i },
+  { label: "Apple Music", icon: "apple-music.png", color: "#FA243C", host: /(^|\.)music\.apple\.com$|^itunes\.apple\.com$/, name: /apple\s*music|itunes/i },
+  { label: "YouTube Music", icon: "youtube-music.png", color: "#FF0000", host: /^music\.youtube\.com$/, name: /youtube\s*music/i },
+  { label: "YouTube", icon: "youtube.png", color: "#FF0000", host: /(^|\.)youtube\.com$|^youtu\.be$/, name: /youtube/i },
+  { label: "Tidal", icon: "tidal.png", color: "#FFFFFF", host: /(^|\.)tidal\.com$/, name: /tidal/i },
+  { label: "Deezer", icon: "deezer.png", color: "#A238FF", host: /(^|\.)deezer\.(com|page\.link)$/, name: /deezer/i },
+  { label: "SoundCloud", icon: "soundcloud.png", color: "#FF5500", host: /(^|\.)soundcloud\.com$|^on\.soundcloud\.com$/, name: /soundcloud/i },
+  { label: "Pandora", icon: "pandora.png", color: "#00A0EE", host: /(^|\.)pandora\.(com|app\.link)$/, name: /pandora/i },
+  { label: "Amazon Music", icon: "amazon-music.png", color: "#FF9900", host: /^music\.amazon\.|^(www\.)?amazon\.[a-z.]+$/, name: /amazon/i },
+  { label: "Bandcamp", icon: "bandcamp.png", color: "#17A0C4", host: /(^|\.)bandcamp\.com$/, name: /bandcamp/i },
+];
+
+function streamingPlatform(l: NLLink) {
+  let host = "";
+  try { host = new URL(l.url || "").hostname.toLowerCase(); } catch {}
+  return (host && STREAMING_PLATFORMS.find((p) => p.host.test(host))) || STREAMING_PLATFORMS.find((p) => p.name.test(l.name || "")) || null;
+}
 
 export function renderNewsletterHtml(
   n: NewsletterContent,
@@ -148,13 +170,21 @@ export function renderNewsletterHtml(
   })();
 
   const links = regularLinks
-    .map(
-      (l) => `
+    .map((l) => {
+      const p = streamingPlatform(l);
+      if (p) {
+        return `
+        <a href="${escapeHtml(safeUrl(l.url || ""))}" target="_blank"
+          style="display:block;padding:12px 20px;margin:0 0 12px;background:#121212;border:1px solid #2e2e34;color:${p.color};text-decoration:none;border-radius:10px;font-weight:700;font-size:15px;text-align:center;line-height:24px;">
+          <img src="${STREAMING_ICON_BASE}${p.icon}" alt="" width="24" height="24" style="display:inline-block;width:24px;height:24px;vertical-align:middle;margin-right:8px;border:0;" /><span style="vertical-align:middle;color:${p.color};">${escapeHtml(l.name || p.label)}</span>
+        </a>`;
+      }
+      return `
         <a href="${escapeHtml(safeUrl(l.url || ""))}" target="_blank"
           style="display:block;padding:14px 20px;margin:0 0 12px;background:${accent};color:#ffffff;text-decoration:none;border-radius:10px;font-weight:700;font-size:15px;text-align:center;">
           ${escapeHtml(l.name || l.url || "Open")}
-        </a>`
-    )
+        </a>`;
+    })
     .join("");
 
   const merchGrid = merchLinks.length > 0
