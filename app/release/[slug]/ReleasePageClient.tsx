@@ -12,6 +12,7 @@ import NewsletterSignup from "@/components/NewsletterSignup";
 import EpkTemplate from "@/components/EpkTemplate";
 import { loadFont } from "@/libs/fonts";
 import { getVideoEmbedUrl } from "@/libs/videoEmbed";
+import { PLATFORM_COLORS } from "@/libs/platformColors";
 import { epkMusicLinks } from "@/libs/streamingLinks";
 import { normalizeUrl, BEAT_STORES, BeatStore } from "@/libs/urls";
 
@@ -705,72 +706,73 @@ const renderMerchSection = () => {
         >
           {instagram && (
             <a href={`https://instagram.com/${user.instagram}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faInstagram} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faInstagram} style={{ fontSize: "24px", color: PLATFORM_COLORS.instagram }} />
             </a>
           )}
           {twitter && (
             <a href={`https://twitter.com/${user.twitter}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faTwitter} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faTwitter} style={{ fontSize: "24px", color: PLATFORM_COLORS.twitter }} />
             </a>
           )}
           {facebook && (
             <a href={normalizeUrl(user.facebook)} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faFacebook} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faFacebook} style={{ fontSize: "24px", color: PLATFORM_COLORS.facebook }} />
             </a>
           )}
           {linkedin && (
             <a href={`https://linkedin.com/${user.linkedin}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faLinkedin} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faLinkedin} style={{ fontSize: "24px", color: PLATFORM_COLORS.linkedin }} />
             </a>
           )}
           {telegram && (
             <a href={`https://t.me/${user.telegram}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faTelegram} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faTelegram} style={{ fontSize: "24px", color: PLATFORM_COLORS.telegram }} />
             </a>
           )}
           {github && (
             <a href={`https://github.com/${user.github}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faGithub} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faGithub} style={{ fontSize: "24px", color: textColor || "white" }} />
             </a>
           )}
           {tiktok && (
             <a href={`https://tiktok.com/@${user.tiktok}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faTiktok} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faTiktok} style={{ fontSize: "24px", color: PLATFORM_COLORS.tiktok }} />
             </a>
           )}
           {youtube && (   
             <a href={`https://youtube.com/${user.youtube}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faYoutube} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faYoutube} style={{ fontSize: "24px", color: PLATFORM_COLORS.youtube }} />
             </a>
           )}
           {youtubeMusic && (
             <a href={`https://music.youtube.com/${user.youtubeMusic}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faYoutubeSquare} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faYoutubeSquare} style={{ fontSize: "24px", color: PLATFORM_COLORS.youtubeMusic }} />
             </a>
           )}
           {user.spotify && (
             <a href={"https://open.spotify.com/artist/" + user.spotify} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faSpotify} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faSpotify} style={{ fontSize: "24px", color: PLATFORM_COLORS.spotify }} />
             </a>
           )}
           {user.appleMusic && (
             <a href={"https://music.apple.com/artist/" + user.appleMusic} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faApple} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faApple} style={{ fontSize: "24px", color: PLATFORM_COLORS.appleMusic }} />
             </a>
           )}
           {amazonMusic && (
             <a href={`https://music.amazon.com/${user.amazonMusic}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faAmazon} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faAmazon} style={{ fontSize: "24px", color: PLATFORM_COLORS.amazonMusic }} />
             </a>
           )}
           {soundcloud && (
             <a href={`https://soundcloud.com/${user.soundcloud}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faSoundcloud} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faSoundcloud} style={{ fontSize: "24px", color: PLATFORM_COLORS.soundcloud }} />
             </a>
           )}
           {pandora && (
-            <a href={`https://pandora.com/${user.pandora}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faGlobe} style={{ fontSize: "24px", color: linksColor || "white" }} />
+            <a href={`https://pandora.com/${user.pandora}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/pandora.png" alt="Pandora" style={{ width: 24, height: 24, objectFit: "contain" }} />
             </a>
           )}
           {tidal && (
@@ -783,19 +785,19 @@ const renderMerchSection = () => {
                 height: 20,
                 margin: "0 auto",
                 borderRadius:"15%",
-                backgroundColor: linksColor || "white" 
+                backgroundColor: "white"
               }}
             />
             </a>
           )}
           {deezer && (
             <a href={`https://deezer.com/${user.deezer}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faDeezer} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faDeezer} style={{ fontSize: "24px", color: PLATFORM_COLORS.deezer }} />
             </a>
           )}
           {bandcamp && (
             <a href={normalizeUrl(user.bandcamp)} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faBandcamp} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faBandcamp} style={{ fontSize: "24px", color: PLATFORM_COLORS.bandcamp }} />
             </a>
           )}  
           {user && (Object.keys(BEAT_STORES) as BeatStore[]).map((k) => user[k] ? (
@@ -806,27 +808,27 @@ const renderMerchSection = () => {
           ) : null)}
           {soundxyz && (  
             <a href={`https://sound.xyz/${user.soundxyz}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faWebAwesome} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faWebAwesome} style={{ fontSize: "24px", color: textColor || "white" }} />
             </a>
           )}
           {patreon && (
             <a href={`https://patreon.com/${user.patreon}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faPatreon} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faPatreon} style={{ fontSize: "24px", color: PLATFORM_COLORS.patreon }} />
             </a>
           )}
           {substack && (
             <a href={`https://substack.com/${user.substack}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faWebflow} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faWebflow} style={{ fontSize: "24px", color: PLATFORM_COLORS.substack }} />
             </a>
           )}
           {etsy && (
             <a href={`https://etsy.com/${user.etsy}`} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faEtsy} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faEtsy} style={{ fontSize: "24px", color: PLATFORM_COLORS.etsy }} />
             </a>
           )}
           {website && (
             <a href={normalizeUrl(user.website)} target="_blank" rel="noopener noreferrer">
-              <FontAwesomeIcon icon={faGlobe} style={{ fontSize: "24px", color: linksColor || "white" }} />
+              <FontAwesomeIcon icon={faGlobe} style={{ fontSize: "24px", color: textColor || "white" }} />
             </a>
           )}
         </div>

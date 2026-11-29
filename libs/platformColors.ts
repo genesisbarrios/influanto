@@ -1,0 +1,22 @@
+// Brand colors for social and streaming icons. Icon rows always use these,
+// whatever links color the creator picked for the page.
+export const PLATFORM_COLORS = {
+  instagram: "#E4405F",
+  twitter: "#1DA1F2",
+  facebook: "#1877F2",
+  linkedin: "#0A66C2",
+  telegram: "#26A5E4",
+  tiktok: "#FE2C55",
+  youtube: "#FF0000",
+  youtubeMusic: "#FF0000",
+  spotify: "#1DB954",
+  appleMusic: "#FA243C",
+  amazonMusic: "#FF9900",
+  soundcloud: "#FF5500",
+  deezer: "#A238FF",
+  pandora: "#00A0EE",
+  bandcamp: "#17A0C4",
+  patreon: "#FF424D",
+  substack: "#FF6719",
+  etsy: "#F56400",
+} as const;

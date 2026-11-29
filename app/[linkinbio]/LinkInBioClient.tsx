@@ -19,6 +19,7 @@ import config from "@/config";
 import { getSEOTags } from "@/libs/seo";
 import { normalizeUrl, keepOnCustomDomain, BEAT_STORES, BeatStore } from "@/libs/urls";
 const fallbackImageUrl = "https://images.pexels.com/photos/399772/pexels-photo-399772.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1";
+import { PLATFORM_COLORS } from "@/libs/platformColors";
 import { useRouter } from 'next/navigation'; 
 import { usePathname, useSearchParams } from 'next/navigation'
 import { isAppHost } from '@/libs/customDomains'
@@ -350,13 +351,13 @@ return (
             if (a?.href) trackLinkClick(new URL(a.href).hostname.replace(/^www\./, ''), a.href, 'social');
           }}
         >
-          {user.instagram && <a href={"https://instagram.com/" + user.instagram } target="_blank" style={{marginRight:"10px", color:"orange"}}><FontAwesomeIcon icon={faInstagram} /></a>}
-          {user.tiktok && <a href={"https://tiktok.com/@" + user.tiktok } target="_blank" style={{marginRight:"10px", color:"pink"}}><FontAwesomeIcon icon={faTiktok} /></a>}
-          {user.twitter && <a href={"https://twitter.com/" + user.twitter } target="_blank" style={{marginRight:"10px", color:"lightblue"}}><FontAwesomeIcon icon={faTwitter} /></a>}
-          {user.facebook && <a href={normalizeUrl(user.facebook)} target="_blank" style={{marginRight:"10px", color:"blue"}}><FontAwesomeIcon icon={faFacebook} /></a>}
-          {user.youtube && <a href={"https://youtube.com/" + user.youtube } target="_blank" style={{marginRight:"10px", color:"red"}}><FontAwesomeIcon icon={faYoutube} /></a>}
-          {user.telegram && <a href={"https://t.me/" + user.telegram } target="_blank" style={{marginRight:"10px", color:"lightblue"}}><FontAwesomeIcon icon={faTelegram} /></a>}
-          {user.linkedin && <a href={"https://linkedin.com/" + user.linkedin } target="_blank" style={{marginRight:"10px", color:"darkblue"}}><FontAwesomeIcon icon={faLinkedin} /></a>}
+          {user.instagram && <a href={"https://instagram.com/" + user.instagram } target="_blank" style={{marginRight:"10px", color:PLATFORM_COLORS.instagram}}><FontAwesomeIcon icon={faInstagram} /></a>}
+          {user.tiktok && <a href={"https://tiktok.com/@" + user.tiktok } target="_blank" style={{marginRight:"10px", color:PLATFORM_COLORS.tiktok}}><FontAwesomeIcon icon={faTiktok} /></a>}
+          {user.twitter && <a href={"https://twitter.com/" + user.twitter } target="_blank" style={{marginRight:"10px", color:PLATFORM_COLORS.twitter}}><FontAwesomeIcon icon={faTwitter} /></a>}
+          {user.facebook && <a href={normalizeUrl(user.facebook)} target="_blank" style={{marginRight:"10px", color:PLATFORM_COLORS.facebook}}><FontAwesomeIcon icon={faFacebook} /></a>}
+          {user.youtube && <a href={"https://youtube.com/" + user.youtube } target="_blank" style={{marginRight:"10px", color:PLATFORM_COLORS.youtube}}><FontAwesomeIcon icon={faYoutube} /></a>}
+          {user.telegram && <a href={"https://t.me/" + user.telegram } target="_blank" style={{marginRight:"10px", color:PLATFORM_COLORS.telegram}}><FontAwesomeIcon icon={faTelegram} /></a>}
+          {user.linkedin && <a href={"https://linkedin.com/" + user.linkedin } target="_blank" style={{marginRight:"10px", color:PLATFORM_COLORS.linkedin}}><FontAwesomeIcon icon={faLinkedin} /></a>}
           {user.github && <a href={"https://github.com/" + user.github } target="_blank" style={{marginRight:"10px"}}><FontAwesomeIcon icon={faGithub} /></a>}
            {user.patreon && (
             <a href={"https://patreon.com/" + user.patreon } target="_blank" style={{marginRight:"10px", textDecoration: 'none'}}>
@@ -391,8 +392,8 @@ return (
             }
           }}
         >
-          {user.spotify && <a href={"https://open.spotify.com/artist/" + user.spotify } target="_blank" style={{color:"green"}}><FontAwesomeIcon icon={faSpotify} /></a>}
-          {user.appleMusic && <a href={"https://music.apple.com/artist/" + user.appleMusic } target="_blank" style={{color:"pink"}}><FontAwesomeIcon icon={faApple} /></a>}
+          {user.spotify && <a href={"https://open.spotify.com/artist/" + user.spotify } target="_blank" style={{color:PLATFORM_COLORS.spotify}}><FontAwesomeIcon icon={faSpotify} /></a>}
+          {user.appleMusic && <a href={"https://music.apple.com/artist/" + user.appleMusic } target="_blank" style={{color:PLATFORM_COLORS.appleMusic}}><FontAwesomeIcon icon={faApple} /></a>}
           {user.tidal && (
             <a href={"https://tidal.com/artist/" + user.tidal} target="_blank" style={{textDecoration: 'none', display: "inline-flex", alignItems: "center"}}>
               <span style={{
@@ -420,12 +421,12 @@ return (
               </span>
             </a>
           )}
-          {user.youtubeMusic && <a href={"https://music.youtube.com/channel/" + user.youtubeMusic } target="_blank" style={{color:"red"}}><FontAwesomeIcon icon={faSquareYoutube} /></a>}
-          {user.amazonMusic && <a href={"https://music.amazon.com/" + user.amazonMusic } target="_blank" style={{color:"orange"}}><FontAwesomeIcon icon={faAmazon} /></a>}
-          {user.soundcloud && <a href={"https://soundcloud.com/" + user.soundcloud } target="_blank" style={{color:"orange"}}><FontAwesomeIcon icon={faSoundcloud} /></a>}
-          {user.deezer && <a href={"https://deezer.com/" + user.deezer } target="_blank" style={{color:"purple"}}><FontAwesomeIcon icon={faDeezer} /></a>}
+          {user.youtubeMusic && <a href={"https://music.youtube.com/channel/" + user.youtubeMusic } target="_blank" style={{color:PLATFORM_COLORS.youtubeMusic}}><FontAwesomeIcon icon={faSquareYoutube} /></a>}
+          {user.amazonMusic && <a href={"https://music.amazon.com/" + user.amazonMusic } target="_blank" style={{color:PLATFORM_COLORS.amazonMusic}}><FontAwesomeIcon icon={faAmazon} /></a>}
+          {user.soundcloud && <a href={"https://soundcloud.com/" + user.soundcloud } target="_blank" style={{color:PLATFORM_COLORS.soundcloud}}><FontAwesomeIcon icon={faSoundcloud} /></a>}
+          {user.deezer && <a href={"https://deezer.com/" + user.deezer } target="_blank" style={{color:PLATFORM_COLORS.deezer}}><FontAwesomeIcon icon={faDeezer} /></a>}
           {user.pandora && <a href={"https://pandora.com/" + user.pandora } target="_blank" style={{color:"darkblue", display:"inline-flex", alignItems:"center"}}><img src="/pandora.png" style={{width:"1em", height:"1em", objectFit:"contain"}}/></a>}
-          {user.bandcamp && <a href={normalizeUrl(user.bandcamp)} target="_blank" style={{color:"lightblue"}}><FontAwesomeIcon icon={faBandcamp} /></a>}
+          {user.bandcamp && <a href={normalizeUrl(user.bandcamp)} target="_blank" style={{color:PLATFORM_COLORS.bandcamp}}><FontAwesomeIcon icon={faBandcamp} /></a>}
           {(Object.keys(BEAT_STORES) as BeatStore[]).map((k) => user[k] ? (
             <a key={k} href={normalizeUrl(user[k])} target="_blank" rel="noopener noreferrer" title={BEAT_STORES[k].name} style={{display:"inline-flex", alignItems:"center"}}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
