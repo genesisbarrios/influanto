@@ -4,7 +4,7 @@ import { normalizeUrl } from "@/libs/urls";
 // shows). EPKs use these instead of per-page streaming inputs.
 
 // Platform rows the release page editor offers as built-in inputs
-export const PREDEFINED_LINK_NAMES = ["Spotify", "Apple Music", "Tidal", "YouTube Music", "SoundCloud", "Pandora", "Amazon Music", "Bandcamp"];
+export const PREDEFINED_LINK_NAMES = ["Spotify", "Apple Music", "Tidal", "Deezer", "YouTube Music", "SoundCloud", "Pandora", "Amazon Music", "Bandcamp"];
 
 export function profileStreamingLinks(user: any): { name: string; url: string }[] {
   if (!user) return [];

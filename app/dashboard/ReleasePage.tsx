@@ -199,6 +199,7 @@ const ReleasePages = ({ mode = "release" }: { mode?: "release" | "epk" }) => {
     { name: "Spotify", url: "" },
     { name: "Apple Music", url: "" },
     { name: "Tidal", url: "" },
+    { name: "Deezer", url: "" },
     { name: "YouTube Music", url: "" },
     { name: "SoundCloud", url: "" },
     { name: "Pandora", url: "" },
