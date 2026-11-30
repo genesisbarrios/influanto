@@ -121,7 +121,7 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
   return (
     <div className="p-4 bg-white shadow rounded-md text-black">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-        <h2 className="text-xl font-bold">Documents</h2>
+        <h2 className="text-xl font-bold">PDF Signer</h2>
         <div className="ml-auto">
           <input ref={fileInput} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           <button className="btn btn-primary btn-sm" disabled={uploading} onClick={() => fileInput.current?.click()}>

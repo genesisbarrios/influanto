@@ -47,7 +47,7 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
       {!tpl ? (
         <>
           <h2 className="text-xl font-bold mb-1">Legal Agreements</h2>
-          <p className="text-sm text-gray-500 mb-4">Pick an agreement and fill in the terms. It&apos;s saved to Documents, ready to send for e-signature.</p>
+          <p className="text-sm text-gray-500 mb-4">Pick an agreement and fill in the terms. It&apos;s saved to the PDF Signer, ready to send for e-signature.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {AGREEMENT_TEMPLATES.map((t) => (
               <button key={t.id} className="text-left border rounded-lg p-4 hover:border-indigo-500 hover:bg-gray-50 transition" onClick={() => choose(t)}>

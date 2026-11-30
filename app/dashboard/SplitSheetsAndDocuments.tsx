@@ -7,7 +7,7 @@ import Documents from "./Documents";
 import LegalAgreements from "./LegalAgreements";
 import { usesSplitSheets } from "@/libs/categories";
 
-// "Split Sheets & Documents": split sheets and legal agreements for music
+// "Split Sheets & PDF Signer": split sheets and legal agreements for music
 // people (artists, producers, managers…), plus Documents (any PDF sent for
 // e-signature) for everyone. People who only picked non-music roles just see
 // Documents.
@@ -40,9 +40,9 @@ export default function SplitSheetsAndDocuments() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="text-2xl font-bold">Split Sheets &amp; Documents</h1>
+        <h1 className="text-2xl font-bold">Split Sheets &amp; PDF Signer</h1>
         <div className="ml-auto inline-flex rounded-full bg-white p-1 shadow-sm border border-gray-200 text-sm">
-          {([["split", "Split Sheets"], ["legal", "Legal Agreements"], ["docs", "Documents"]] as const).map(([k, label]) => (
+          {([["split", "Split Sheets"], ["legal", "Legal Agreements"], ["docs", "PDF Signer"]] as const).map(([k, label]) => (
             <button
               key={k}
               onClick={() => pick(k)}

@@ -42,7 +42,7 @@ const TABS: Tab[] = [
   { key: 'release-page', label: 'Releases', icon: faCompactDisc },
   { key: 'epk', label: 'EPK', icon: faAddressCard },
   { key: 'outreach', label: 'Newsletter', icon: faEnvelope },
-  { key: 'split-sheets', label: 'Split Sheets & Documents', icon: faFileSignature },
+  { key: 'split-sheets', label: 'Split Sheets & PDF Signer', icon: faFileSignature },
   { key: 'curator-search', label: 'Playlisting', icon: faHeadphones },
   { key: 'qr-code-generator', label: 'QR Codes', icon: faQrcode },
   { key: 'community', label: 'Community', icon: faUsers },
@@ -50,7 +50,7 @@ const TABS: Tab[] = [
 
 export default function Dashboard() {
   const [activeComponent, setActiveComponent] = useState('profile');
-  // non-music roles: no split sheets (the tab is just Documents) and no playlisting
+  // non-music roles: no split sheets (the tab is just the PDF Signer) and no playlisting
   const [musicRoles, setMusicRoles] = useState(true);
   useEffect(() => {
     apiClient.get('/get-user').then((r: any) => setMusicRoles(usesSplitSheets(r?.data?.category))).catch(() => {});
@@ -60,7 +60,7 @@ export default function Dashboard() {
   }, [musicRoles, activeComponent]);
   const tabs = TABS
     .filter((t) => musicRoles || t.key !== 'curator-search')
-    .map((t) => (t.key === 'split-sheets' && !musicRoles ? { ...t, label: 'Documents' } : t));
+    .map((t) => (t.key === 'split-sheets' && !musicRoles ? { ...t, label: 'PDF Signer' } : t));
 
   // Allow deep-linking to a tab, e.g. /dashboard?tab=split-sheets (used after signing)
   useEffect(() => {
