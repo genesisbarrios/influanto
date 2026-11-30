@@ -1,6 +1,6 @@
 import { PDFDocument, PDFFont, StandardFonts, rgb } from "pdf-lib";
 
-// Ready-made agreements for the Documents tab. The creator fills in the key
+// Ready-made agreements for the Legal Agreements tab (music accounts). The creator fills in the key
 // terms, we build a PDF in the browser, and it goes through the normal upload
 // path (then signers + signature fields as with any other PDF).
 
@@ -8,7 +8,8 @@ export type TemplateInput = {
   key: string;
   label: string;
   placeholder?: string;
-  type?: "text" | "textarea" | "date" | "number";
+  type?: "text" | "textarea" | "date" | "number" | "select";
+  options?: string[];
   default?: string;
   hint?: string;
 };
@@ -42,8 +43,8 @@ const dateVal = (v: Record<string, string>, k: string) => ((v[k] || "").trim() ?
 
 export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
   {
-    id: "music-production",
-    name: "Music Production Agreement",
+    id: "producer",
+    name: "Producer Agreement",
     summary: "A producer makes or provides the beat/production for an artist's song: fee, royalty points, publishing split and credit.",
     inputs: [
       { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
@@ -58,8 +59,8 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
       { key: "state", label: "Governing law (state)", placeholder: "Florida" },
     ],
     build: (v) => ({
-      title: "Music Production Agreement",
-      intro: `This Music Production Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "producer")} (the "Producer") and ${val(v, "artist")} (the "Artist"). The Producer and the Artist are each a "Party" and together the "Parties."`,
+      title: "Producer Agreement",
+      intro: `This Producer Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "producer")} (the "Producer") and ${val(v, "artist")} (the "Artist"). The Producer and the Artist are each a "Party" and together the "Parties."`,
       sections: [
         { heading: "1. Services", body: [`The Producer will produce, or provide the production for, the following musical work(s): ${val(v, "songs")} (the "Master(s)"). Production includes the instrumental composition, arrangement and any production services the Parties agree on.`] },
         { heading: "2. Delivery", body: [`The Producer will deliver the final Master(s), including a full mix and the separate track stems in a standard high-quality format (WAV, 24-bit or better), on or before ${dateVal(v, "delivery")}, unless the Parties agree in writing to a different date.`] },
@@ -113,6 +114,53 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
         { role: "Contractor", name: (v.contractor || "").trim() },
       ],
     }),
+  },
+  {
+    id: "mixing-mastering",
+    name: "Mixing & Mastering Agreement",
+    summary: "An engineer mixes and/or masters songs for an artist: fee, revision rounds, delivery files and credit. The artist owns the final mixes and masters.",
+    inputs: [
+      { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
+      { key: "engineer", label: "Engineer (legal name)", placeholder: "Jane Doe" },
+      { key: "artist", label: "Artist / client (legal name)", placeholder: "John Smith p/k/a Johnny" },
+      { key: "service", label: "Services", type: "select", options: ["Mixing and Mastering", "Mixing", "Mastering"], default: "Mixing and Mastering" },
+      { key: "songs", label: "Song title(s)", placeholder: "Song title" },
+      { key: "fee", label: "Total fee (USD)", type: "number", placeholder: "250" },
+      { key: "paymentTerms", label: "Payment terms", placeholder: "50% upfront, 50% on delivery", default: "50% upfront, 50% before final files are delivered" },
+      { key: "revisions", label: "Revision rounds included", type: "number", default: "3" },
+      { key: "delivery", label: "Delivery date", type: "date" },
+      { key: "credit", label: "Engineer credit", placeholder: "Mixed & mastered by Jane Doe" },
+      { key: "state", label: "Governing law (state)", placeholder: "Florida" },
+    ],
+    build: (v) => {
+      const service = (v.service || "Mixing and Mastering").trim();
+      const lower = service.toLowerCase();
+      const files = lower === "mastering"
+        ? "a final master of each song as a 24-bit WAV at the original sample rate and a 16-bit/44.1 kHz WAV"
+        : lower === "mixing"
+          ? "a final stereo mix of each song as a 24-bit WAV at the original sample rate, with headroom for mastering"
+          : "a final stereo mix of each song (24-bit WAV) and a final master of each song (24-bit WAV and 16-bit/44.1 kHz WAV)";
+      return {
+        title: `${service} Agreement`,
+        intro: `This ${service} Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "engineer")} (the "Engineer") and ${val(v, "artist")} (the "Artist").`,
+        sections: [
+          { heading: "1. Services", body: [`The Engineer will provide ${lower} services (the "Services") for the following song(s): ${val(v, "songs")} (the "Songs").`] },
+          { heading: "2. Artist Materials", body: [`The Artist will provide the multitrack stems, session files and references the Engineer reasonably needs, in a standard format and clearly labeled. The Artist confirms it has the rights to all materials it provides, including any samples, and the Engineer is not responsible for clearing them.`] },
+          { heading: "3. Delivery", body: [`The Engineer will deliver ${files} on or before ${dateVal(v, "delivery")}, unless the Parties agree in writing to a different date. Delays caused by late or incomplete Artist materials extend the delivery date accordingly. Instrumental, clean or performance versions are included only if agreed in writing.`] },
+          { heading: "4. Fee and Payment", body: [`The Artist will pay the Engineer a total fee of ${money(v, "fee")}. Payment terms: ${val(v, "paymentTerms")}. Final files are released once the fee has been paid in full. The fee is the Engineer's full compensation; no royalties or points are owed unless agreed in a separate signed writing.`] },
+          { heading: "5. Revisions", body: [`The fee includes ${(v.revisions || "").trim() || "____"} round(s) of revisions per song, where a round is one set of notes sent together. Additional rounds, or changes after approval or after new materials are supplied, will be charged at a rate the Parties agree on in writing before the work starts.`] },
+          { heading: "6. Ownership", body: [`Upon full payment, the Artist owns the final mixes and masters, and the Engineer assigns to the Artist any rights it may have in them. The Engineer keeps ownership of its own tools, presets, templates and techniques. The Engineer does not claim any ownership of the underlying compositions or recordings.`] },
+          { heading: "7. Credit", body: [`Where credits are given, the Artist will make reasonable efforts to credit the Engineer as "${val(v, "credit")}". Failure to give credit is not a breach, provided the Artist corrects it within a reasonable time after notice where possible.`] },
+          { heading: "8. Files and Confidentiality", body: [`The Engineer will keep session files for at least 90 days after delivery and is not responsible for them after that. The Engineer will keep unreleased music confidential and will not share it without the Artist's permission, except to show it in a portfolio after public release.`] },
+          { heading: "9. Cancellation", body: [`Either Party may end this Agreement with written notice. If the Artist cancels after work has started, any upfront payment is non-refundable and the Artist pays for work completed to date. If the Engineer cancels before delivery, the Engineer refunds payments for work not delivered.`] },
+          { heading: "10. General", body: [`This Agreement is governed by the laws of the State of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+        ],
+        parties: [
+          { role: "Engineer", name: (v.engineer || "").trim() },
+          { role: "Artist", name: (v.artist || "").trim() },
+        ],
+      };
+    },
   },
 ];
 

@@ -4,26 +4,33 @@ import React, { useEffect, useState } from "react";
 import apiClient from "@/libs/api";
 import SplitSheets from "./SplitSheets";
 import Documents from "./Documents";
+import LegalAgreements from "./LegalAgreements";
 import { usesSplitSheets } from "@/libs/categories";
 
-// "Split Sheets & Documents": split sheets for music people (artists,
-// producers, managers…), plus Documents (any PDF sent for e-signature) for
-// everyone. People who only picked non-music roles just see Documents.
+// "Split Sheets & Documents": split sheets and legal agreements for music
+// people (artists, producers, managers…), plus Documents (any PDF sent for
+// e-signature) for everyone. People who only picked non-music roles just see
+// Documents.
+type Tab = "split" | "legal" | "docs";
 export default function SplitSheetsAndDocuments() {
   const [music, setMusic] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<"split" | "docs">("split");
+  const [tab, setTab] = useState<Tab>("split");
+  // an agreement just created in Legal Agreements, opened in Documents
+  const [created, setCreated] = useState<string | null>(null);
 
   useEffect(() => {
     apiClient.get("/get-user")
       .then((r: any) => setMusic(usesSplitSheets(r?.data?.category)))
       .catch(() => setMusic(true));
     try {
-      if (localStorage.getItem("docs-tab") === "docs") setTab("docs");
+      const saved = localStorage.getItem("docs-tab");
+      if (saved === "docs" || saved === "legal") setTab(saved);
     } catch { /* storage blocked */ }
   }, []);
 
-  const pick = (t: "split" | "docs") => {
+  const pick = (t: Tab) => {
     setTab(t);
+    setCreated(null);
     try { localStorage.setItem("docs-tab", t); } catch { /* storage blocked */ }
   };
 
@@ -35,7 +42,7 @@ export default function SplitSheetsAndDocuments() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h1 className="text-2xl font-bold">Split Sheets &amp; Documents</h1>
         <div className="ml-auto inline-flex rounded-full bg-white p-1 shadow-sm border border-gray-200 text-sm">
-          {([["split", "Split Sheets"], ["docs", "Documents"]] as const).map(([k, label]) => (
+          {([["split", "Split Sheets"], ["legal", "Legal Agreements"], ["docs", "Documents"]] as const).map(([k, label]) => (
             <button
               key={k}
               onClick={() => pick(k)}
@@ -46,7 +53,17 @@ export default function SplitSheetsAndDocuments() {
           ))}
         </div>
       </div>
-      {tab === "split" ? <SplitSheets /> : <Documents />}
+      {tab === "split" ? (
+        <SplitSheets />
+      ) : tab === "legal" ? (
+        <LegalAgreements onCreated={(id) => { pick("docs"); setCreated(id); }} />
+      ) : (
+        <Documents
+          key={created || "docs"}
+          focusId={created || undefined}
+          notice={created ? "Agreement created. Add the people who need to sign, then place the signature fields." : undefined}
+        />
+      )}
     </div>
   );
 }
