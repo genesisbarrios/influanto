@@ -1,0 +1,194 @@
+import { PDFDocument, PDFFont, StandardFonts, rgb } from "pdf-lib";
+
+// Ready-made agreements for the Documents tab. The creator fills in the key
+// terms, we build a PDF in the browser, and it goes through the normal upload
+// path (then signers + signature fields as with any other PDF).
+
+export type TemplateInput = {
+  key: string;
+  label: string;
+  placeholder?: string;
+  type?: "text" | "textarea" | "date" | "number";
+  default?: string;
+  hint?: string;
+};
+
+type Section = { heading: string; body: string[] };
+
+export type AgreementTemplate = {
+  id: string;
+  name: string;
+  summary: string;
+  inputs: TemplateInput[];
+  build: (v: Record<string, string>) => { title: string; intro: string; sections: Section[]; parties: { role: string; name: string }[] };
+};
+
+const BLANK = "____________________";
+const val = (v: Record<string, string>, k: string) => (v[k] || "").trim() || BLANK;
+const money = (v: Record<string, string>, k: string) => {
+  const s = (v[k] || "").trim().replace(/^\$/, "");
+  return s ? `$${s}` : `$${BLANK}`;
+};
+const pct = (v: Record<string, string>, k: string) => {
+  const s = (v[k] || "").trim().replace(/%$/, "");
+  return s ? `${s}%` : `____%`;
+};
+const today = () => new Date().toISOString().slice(0, 10);
+const prettyDate = (s: string) => {
+  const d = new Date(`${s}T12:00:00`);
+  return isNaN(d.getTime()) ? s : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+};
+const dateVal = (v: Record<string, string>, k: string) => ((v[k] || "").trim() ? prettyDate(v[k].trim()) : BLANK);
+
+export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
+  {
+    id: "music-production",
+    name: "Music Production Agreement",
+    summary: "A producer makes or provides the beat/production for an artist's song: fee, royalty points, publishing split and credit.",
+    inputs: [
+      { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
+      { key: "producer", label: "Producer (legal name)", placeholder: "Jane Doe p/k/a DJ Jane" },
+      { key: "artist", label: "Artist (legal name)", placeholder: "John Smith p/k/a Johnny" },
+      { key: "songs", label: "Song title(s)", placeholder: "Song title" },
+      { key: "fee", label: "Producer fee (USD)", type: "number", placeholder: "500" },
+      { key: "points", label: "Producer royalty (% of master royalties)", type: "number", placeholder: "3" },
+      { key: "publishing", label: "Producer share of publishing (%)", type: "number", placeholder: "50" },
+      { key: "credit", label: "Producer credit", placeholder: "Produced by DJ Jane" },
+      { key: "delivery", label: "Delivery date", type: "date" },
+      { key: "state", label: "Governing law (state)", placeholder: "Florida" },
+    ],
+    build: (v) => ({
+      title: "Music Production Agreement",
+      intro: `This Music Production Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "producer")} (the "Producer") and ${val(v, "artist")} (the "Artist"). The Producer and the Artist are each a "Party" and together the "Parties."`,
+      sections: [
+        { heading: "1. Services", body: [`The Producer will produce, or provide the production for, the following musical work(s): ${val(v, "songs")} (the "Master(s)"). Production includes the instrumental composition, arrangement and any production services the Parties agree on.`] },
+        { heading: "2. Delivery", body: [`The Producer will deliver the final Master(s), including a full mix and the separate track stems in a standard high-quality format (WAV, 24-bit or better), on or before ${dateVal(v, "delivery")}, unless the Parties agree in writing to a different date.`] },
+        { heading: "3. Producer Fee", body: [`The Artist will pay the Producer a fee of ${money(v, "fee")} (the "Fee"). Unless agreed otherwise in writing, the Fee is due in full before delivery of the final Master(s). The Fee is an advance recoupable only from the Producer's royalties under Section 4, and is otherwise non-refundable.`] },
+        { heading: "4. Producer Royalty", body: [`The Producer will receive a royalty of ${pct(v, "points")} of all net master royalties and income the Artist receives from the exploitation of the Master(s), including streaming, downloads, physical sales, sync licenses and other uses, after recoupment of the Fee. The Artist will account to the Producer at least twice a year with a statement and payment of any royalties due, and will provide reasonable access to records on request.`] },
+        { heading: "5. Publishing", body: [`The Parties agree the Producer owns ${pct(v, "publishing")} of the musical composition(s) embodied in the Master(s) (the "Composition"), including writer's and publisher's shares, and the Artist and any other writers own the remainder. Each Party may register its share with its performing rights organization, publishing administrator and the Mechanical Licensing Collective.`] },
+        { heading: "6. Ownership of the Masters", body: [`Upon full payment of the Fee, the Artist will own the sound recording copyright in the Master(s), subject to the Producer's royalty and publishing rights in this Agreement. The Producer keeps ownership of any pre-existing sounds, presets, drum kits and production elements, and may not license the same instrumental to anyone else once the Fee is paid.`] },
+        { heading: "7. Credit", body: [`The Artist will credit the Producer as "${val(v, "credit")}" wherever credits for the Master(s) appear, including streaming services, physical packaging and video descriptions, where the platform allows. Unintentional failure to give credit is not a breach, provided the Artist corrects it within a reasonable time after notice.`] },
+        { heading: "8. Samples", body: [`The Producer confirms the production is original, or that the Producer will identify any samples or third-party material in writing before delivery. The Party who added a sample is responsible for clearing it unless the Parties agree otherwise in writing.`] },
+        { heading: "9. Name and Likeness", body: [`The Artist may use the Producer's name, approved likeness and biography to promote the Master(s). The Producer may use the Master(s) and the Artist's name to promote the Producer's services (for example, in a portfolio or reel) after the Master(s) are publicly released.`] },
+        { heading: "10. Warranties", body: [`Each Party confirms it has the right to enter into this Agreement and that its contributions do not, to its knowledge, infringe the rights of any third party. Each Party will indemnify the other against claims arising from a breach of its own warranties.`] },
+        { heading: "11. General", body: [`This Agreement is governed by the laws of the State of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+      ],
+      parties: [
+        { role: "Producer", name: (v.producer || "").trim() },
+        { role: "Artist", name: (v.artist || "").trim() },
+      ],
+    }),
+  },
+  {
+    id: "work-for-hire",
+    name: "Work for Hire Agreement",
+    summary: "Hire someone (a musician, engineer, designer, videographer) for a project. You own everything they make for it.",
+    inputs: [
+      { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
+      { key: "client", label: "Hiring party (legal name)", placeholder: "John Smith p/k/a Johnny" },
+      { key: "contractor", label: "Contractor (legal name)", placeholder: "Alex Lee" },
+      { key: "work", label: "Description of the work", type: "textarea", placeholder: "Record guitar parts for the song \"Title\", including two takes per section." },
+      { key: "deadline", label: "Deadline", type: "date" },
+      { key: "fee", label: "Payment (USD)", type: "number", placeholder: "300" },
+      { key: "paymentTerms", label: "Payment terms", placeholder: "50% upfront, 50% on delivery", default: "Paid in full within 7 days of delivery" },
+      { key: "credit", label: "Credit (optional)", placeholder: "Guitar by Alex Lee" },
+      { key: "state", label: "Governing law (state)", placeholder: "Florida" },
+    ],
+    build: (v) => ({
+      title: "Work for Hire Agreement",
+      intro: `This Work for Hire Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "client")} (the "Client") and ${val(v, "contractor")} (the "Contractor").`,
+      sections: [
+        { heading: "1. Services", body: [`The Contractor will perform the following work for the Client: ${val(v, "work")} (the "Services"). Everything the Contractor creates in performing the Services, including recordings, compositions, artwork, footage, files, drafts and stems, is the "Work Product."`] },
+        { heading: "2. Deadline", body: [`The Contractor will deliver the Work Product on or before ${dateVal(v, "deadline")}, unless the Parties agree in writing to a different date. The Client may ask for reasonable revisions consistent with the description of the Services.`] },
+        { heading: "3. Payment", body: [`The Client will pay the Contractor ${money(v, "fee")} for the Services. Payment terms: ${val(v, "paymentTerms")}. This payment is the Contractor's full compensation for the Services and for all rights granted in this Agreement. No royalties, points or further payments are owed unless agreed in a separate signed writing.`] },
+        { heading: "4. Work Made for Hire", body: [`The Work Product is a "work made for hire" as defined in the U.S. Copyright Act, and the Client is its sole author and owner from the moment of creation. To the extent any Work Product is not a work made for hire, the Contractor hereby assigns to the Client all right, title and interest in it worldwide, including all copyrights, and waives any moral rights to the extent allowed by law. The Contractor will sign any further documents reasonably needed to confirm the Client's ownership.`] },
+        { heading: "5. Credit", body: [(v.credit || "").trim() ? `Where credits are given, the Client will make reasonable efforts to credit the Contractor as "${v.credit.trim()}". Failure to give credit is not a breach of this Agreement.` : `The Client may, but is not required to, credit the Contractor. Failure to give credit is not a breach of this Agreement.`] },
+        { heading: "6. Independent Contractor", body: [`The Contractor is an independent contractor, not an employee, partner or agent of the Client. The Contractor is responsible for their own taxes, equipment and expenses unless the Parties agree otherwise in writing.`] },
+        { heading: "7. Originality", body: [`The Contractor confirms the Work Product is original, does not include third-party material (including samples, stock footage or fonts) without the Client's written approval, and does not, to the Contractor's knowledge, infringe anyone's rights.`] },
+        { heading: "8. Confidentiality", body: [`The Contractor will keep unreleased music, plans and other non-public information received from the Client confidential, and will not share or release the Work Product without the Client's written permission. The Contractor may show the Work Product in a portfolio only after the Client has released it publicly.`] },
+        { heading: "9. General", body: [`This Agreement is governed by the laws of the State of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+      ],
+      parties: [
+        { role: "Client", name: (v.client || "").trim() },
+        { role: "Contractor", name: (v.contractor || "").trim() },
+      ],
+    }),
+  },
+];
+
+// Standard PDF fonts only cover Latin-1, so normalize anything else.
+const clean = (s: string) =>
+  s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "");
+
+function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
+  const lines: string[] = [];
+  for (const para of text.split("\n")) {
+    let line = "";
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      const next = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(next, size) <= width) line = next;
+      else {
+        if (line) lines.push(line);
+        line = word;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+export async function buildAgreementPdf(t: AgreementTemplate, values: Record<string, string>): Promise<{ bytes: Uint8Array; title: string }> {
+  const content = t.build(values);
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(content.title);
+  const regular = await pdf.embedFont(StandardFonts.TimesRoman);
+  const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  const W = 612, H = 792, M = 72, width = W - M * 2;
+  const ink = rgb(0.1, 0.1, 0.1);
+  let page = pdf.addPage([W, H]);
+  let y = H - M;
+
+  const ensure = (h: number) => {
+    if (y - h < M) {
+      page = pdf.addPage([W, H]);
+      y = H - M;
+    }
+  };
+  const para = (text: string, font: PDFFont, size: number, gapAfter: number, center = false) => {
+    const lh = size * 1.4;
+    for (const line of wrap(clean(text), font, size, width)) {
+      ensure(lh);
+      const x = center ? (W - font.widthOfTextAtSize(line, size)) / 2 : M;
+      page.drawText(line, { x, y: y - size, size, font, color: ink });
+      y -= lh;
+    }
+    y -= gapAfter;
+  };
+
+  para(content.title.toUpperCase(), bold, 16, 14, true);
+  para(content.intro, regular, 11, 10);
+  for (const s of content.sections) {
+    ensure(11 * 1.4 * 3); // keep a heading with the start of its text
+    para(s.heading, bold, 11.5, 2);
+    for (const b of s.body) para(b, regular, 11, 8);
+  }
+
+  // Signature block: one box per party, room for a placed signature field
+  ensure(40);
+  para("IN WITNESS WHEREOF, the Parties have signed this Agreement as of the Effective Date.", regular, 11, 14);
+  for (const p of content.parties) {
+    ensure(120);
+    page.drawText(clean(p.role.toUpperCase()), { x: M, y: y - 11, size: 11, font: bold, color: ink });
+    y -= 52;
+    page.drawLine({ start: { x: M, y }, end: { x: M + 260, y }, thickness: 0.8, color: ink });
+    page.drawText("Signature", { x: M, y: y - 12, size: 9, font: regular, color: ink });
+    page.drawLine({ start: { x: M + 300, y }, end: { x: M + 440, y }, thickness: 0.8, color: ink });
+    page.drawText("Date", { x: M + 300, y: y - 12, size: 9, font: regular, color: ink });
+    y -= 30;
+    page.drawText(clean(`Name: ${p.name || BLANK}`), { x: M, y: y - 10, size: 10, font: regular, color: ink });
+    y -= 34;
+  }
+
+  const suffix = (values.songs || values.contractor || "").trim();
+  return { bytes: await pdf.save(), title: content.title + (suffix ? ` - ${suffix}` : "") };
+}

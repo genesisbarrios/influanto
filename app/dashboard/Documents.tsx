@@ -4,8 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import apiClient from "@/libs/api";
 import posthog from "posthog-js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFilePdf, faPaperPlane, faTrash, faDownload, faEye, faXmark, faPlus, faSignature, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { faFilePdf, faPaperPlane, faTrash, faDownload, faEye, faXmark, faPlus, faSignature, faArrowLeft, faFileSignature } from "@fortawesome/free-solid-svg-icons";
 import PdfPreviewModal from "@/components/PdfPreviewModal";
+import AgreementTemplateDialog from "@/components/AgreementTemplateDialog";
 import DocumentFieldEditor from "@/components/DocumentFieldEditor";
 import type { DocField } from "@/libs/documentFields";
 import { openUpgrade } from "@/components/UpgradeModal";
@@ -48,6 +49,7 @@ export default function Documents() {
   const [sendFor, setSendFor] = useState<Doc | null>(null);
   const [preview, setPreview] = useState<Doc | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [templates, setTemplates] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = async () => {
@@ -65,10 +67,11 @@ export default function Documents() {
     apiClient.get("/collaborator-contacts").then((r: any) => setContacts(r.data ?? [])).catch(() => {});
   }, []);
 
-  const upload = async (file: File) => {
+  // Returns whether the document was created (the template dialog closes on success)
+  const upload = async (file: File, givenTitle?: string): Promise<boolean> => {
     setAlert("");
-    if (file.type && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return setAlert("Choose a PDF file.");
-    if (file.size > MAX_MB * 1024 * 1024) return setAlert(`PDFs can be up to ${MAX_MB} MB.`);
+    if (file.type && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { setAlert("Choose a PDF file."); return false; }
+    if (file.size > MAX_MB * 1024 * 1024) { setAlert(`PDFs can be up to ${MAX_MB} MB.`); return false; }
     setUploading(true);
     try {
       const u = await fetch("/api/documents/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ size: file.size }) });
@@ -76,7 +79,7 @@ export default function Documents() {
       if (!u.ok) throw new Error(ud.error || "Upload failed");
       const put = await fetch(ud.uploadUrl, { method: "PUT", headers: { "content-type": "application/pdf", "x-upsert": "true" }, body: file });
       if (!put.ok) throw new Error("Upload failed. Try again.");
-      const title = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
+      const title = givenTitle || file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
       const c = await fetch("/api/documents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, path: ud.path }) });
       const cd = await c.json();
       if (!c.ok) {
@@ -85,10 +88,12 @@ export default function Documents() {
       }
       setDocs((list) => [cd.data, ...list]);
       setOpen(cd.data.id);
-      posthog.capture("document_uploaded", { pages: cd.data.page_count });
-      setAlert("Uploaded. Add the people who need to sign.", true);
+      posthog.capture(givenTitle ? "document_from_template" : "document_uploaded", { pages: cd.data.page_count });
+      setAlert(givenTitle ? "Created. Add the people who need to sign, then place the signature fields." : "Uploaded. Add the people who need to sign.", true);
+      return true;
     } catch (e: any) {
       setAlert(errorText(e, "Upload failed"));
+      return false;
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = "";
@@ -130,7 +135,10 @@ export default function Documents() {
     <div className="p-4 bg-white shadow rounded-md text-black">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
         <h2 className="text-xl font-bold">Documents</h2>
-        <div className="ml-auto">
+        <div className="ml-auto flex gap-2">
+          <button className="btn btn-outline btn-sm" disabled={uploading} onClick={() => setTemplates(true)}>
+            <FontAwesomeIcon icon={faFileSignature} /> Templates
+          </button>
           <input ref={fileInput} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           <button className="btn btn-primary btn-sm" disabled={uploading} onClick={() => fileInput.current?.click()}>
             <FontAwesomeIcon icon={faFilePdf} /> {uploading ? "Uploading…" : "Upload PDF"}
@@ -145,7 +153,7 @@ export default function Documents() {
         <p className="text-sm text-gray-500">Loading…</p>
       ) : docs.length === 0 ? (
         <div className="border-2 border-dashed rounded-lg p-8 text-center text-sm text-gray-500">
-          No documents yet. Upload a PDF to send it for signature.
+          No documents yet. Upload a PDF or start from a template (Music Production or Work for Hire agreement) to send it for signature.
         </div>
       ) : (
         <ul className="divide-y border rounded-lg">
@@ -205,6 +213,8 @@ export default function Documents() {
           ))}
         </ul>
       )}
+
+      {templates && <AgreementTemplateDialog onClose={() => setTemplates(false)} onCreate={upload} />}
 
       {sendFor && (
         <SendDocumentDialog
