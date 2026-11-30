@@ -4,7 +4,7 @@
 // email, drawn signature, typed name, time and IP, plus the original file's
 // SHA-256) and emailed to the owner and every signer.
 import crypto from "crypto";
-import { PDFDocument, PDFFont, PDFPage, StandardFonts, degrees, rgb } from "pdf-lib";
+import { LineCapStyle, PDFDocument, PDFFont, PDFPage, StandardFonts, degrees, rgb } from "pdf-lib";
 import type { DocField } from "@/libs/documentFields";
 import supabase from "@/libs/supabase";
 import { sendEmail } from "@/libs/resend";
@@ -88,7 +88,12 @@ function fieldBox(page: PDFPage, f: DocField) {
   return { w: f.w * shownW, h: f.h * shownH, at, rotate: degrees(R) };
 }
 
-/** Signatures and text drawn into the fields placed on the pages. */
+const hexColor = (hex?: string) => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
+  return m ? rgb(parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255) : rgb(0.07, 0.07, 0.07);
+};
+
+/** Signatures, text and the sender's drawings put into the fields placed on the pages. */
 async function stampFields(pdf: PDFDocument, fields: DocField[], signers: Signer[], font: PDFFont) {
   const pages = pdf.getPages();
   const byEmail = new Map(signers.map((s) => [String(s.email).toLowerCase(), s]));
@@ -97,7 +102,17 @@ async function stampFields(pdf: PDFDocument, fields: DocField[], signers: Signer
     const page = pages[f.page - 1];
     if (!page) continue;
     const b = fieldBox(page, f);
-    if (f.type === "signature") {
+    if (f.type === "drawing") {
+      const pts = f.pts || [];
+      const color = hexColor(f.color);
+      const thickness = Math.max(1, page.getWidth() * 0.0028);
+      for (let i = 0; i + 3 < pts.length; i += 2) {
+        // pts run from the box's top-left; at() measures from its bottom-left
+        const a = b.at(pts[i] * b.w, (1 - pts[i + 1]) * b.h);
+        const c = b.at(pts[i + 2] * b.w, (1 - pts[i + 3]) * b.h);
+        page.drawLine({ start: a, end: c, thickness, color, lineCap: LineCapStyle.Round });
+      }
+    } else if (f.type === "signature") {
       const s = byEmail.get(f.assignee);
       const data = s?.signature_data;
       if (!data?.startsWith("data:image/png;base64,")) continue;
@@ -119,6 +134,14 @@ async function stampFields(pdf: PDFDocument, fields: DocField[], signers: Signer
       page.drawText(text, { x: p.x, y: p.y, size, font, color: rgb(0.05, 0.05, 0.1), rotate: b.rotate });
     }
   }
+}
+
+/** The original PDF with only the sender's own text and drawings on it (before anyone signs). */
+export async function buildEditedPdf(original: Uint8Array, fields: DocField[]) {
+  const pdf = await PDFDocument.load(original, { ignoreEncryption: true });
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  await stampFields(pdf, fields.filter((f) => f.assignee === "me"), [], font);
+  return pdf.save();
 }
 
 /** The original PDF, with the fields filled in, plus a signature certificate page (or pages) at the end. */

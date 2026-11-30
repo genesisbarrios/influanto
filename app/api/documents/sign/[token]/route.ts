@@ -53,6 +53,8 @@ export async function GET(req: NextRequest, { params }: { params: { token: strin
     },
     signer: { name: signer.name, email: signer.email, signedAt: signer.signed_at },
     fields: completed ? [] : fieldsFor(doc, signer.email).map(({ value, ...f }) => f),
+    // the sender's own text and drawings, shown on the pages (the signed copy already has them)
+    marks: completed ? [] : (Array.isArray(doc.fields) ? doc.fields : []).filter((f: DocField) => f.assignee === "me"),
     consentText: CONSENT_TEXT,
   });
 }

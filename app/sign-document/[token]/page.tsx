@@ -7,12 +7,14 @@ import { faLinkSlash, faCircleCheck, faDownload } from "@fortawesome/free-solid-
 import SignatureCanvas from "@/components/SignatureCanvas";
 import { PdfPages } from "@/components/PdfPreviewModal";
 import PdfFieldPages from "@/components/PdfFieldPages";
+import DocMarks from "@/components/DocMarks";
 import type { DocField } from "@/libs/documentFields";
 
 type Data = {
   document: { title: string; message: string; pages: number; from: string; fileUrl: string | null; completed: boolean; signed: number; total: number };
   signer: { name: string; email: string; signedAt: string | null };
   fields?: DocField[];
+  marks?: DocField[];
   consentText: string;
 };
 
@@ -119,6 +121,7 @@ export default function SignDocumentPage() {
   const { document: doc, signer } = data;
   const alreadySigned = !!signer.signedAt;
   const myFields = !alreadySigned && !done ? data.fields ?? [] : [];
+  const marks = data.marks ?? [];
 
   return (
     <main className="min-h-screen bg-gray-50 text-black pb-16">
@@ -138,13 +141,14 @@ export default function SignDocumentPage() {
           </p>
         )}
         <div className="mt-2 rounded-xl border bg-gray-100 h-[70vh] overflow-hidden">
-          {blob && !viewerFailed && myFields.length > 0 ? (
+          {blob && !viewerFailed && (myFields.length > 0 || marks.length > 0) ? (
             <div className="h-full overflow-y-auto p-2">
               <PdfFieldPages
                 blob={blob}
                 onFail={() => setViewerFailed(true)}
-                overlay={(page) =>
-                  myFields.filter((f) => f.page === page).map((f) => {
+                overlay={(page) => [
+                  <DocMarks key="marks" marks={marks} page={page} />,
+                  ...myFields.filter((f) => f.page === page).map((f) => {
                     const box = { left: `${f.x * 100}%`, top: `${f.y * 100}%`, width: `${f.w * 100}%`, height: `${f.h * 100}%` };
                     return f.type === "text" ? (
                       <input
@@ -173,8 +177,8 @@ export default function SignDocumentPage() {
                         )}
                       </button>
                     );
-                  })
-                }
+                  }),
+                ]}
               />
             </div>
           ) : blob && !viewerFailed ? (

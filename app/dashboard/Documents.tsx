@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import apiClient from "@/libs/api";
 import posthog from "posthog-js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFilePdf, faPaperPlane, faTrash, faDownload, faEye, faXmark, faPlus, faSignature, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { faFilePdf, faPaperPlane, faTrash, faDownload, faEye, faXmark, faPlus, faSignature, faArrowLeft, faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import PdfPreviewModal from "@/components/PdfPreviewModal";
 import { uploadDocumentPdf } from "@/libs/documentUpload";
 import DocumentFieldEditor from "@/components/DocumentFieldEditor";
@@ -48,6 +48,7 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
   const setAlert = (m: string, ok = false) => { setAlertRaw(m); setAlertOk(ok); };
   const [sendFor, setSendFor] = useState<Doc | null>(null);
   const [preview, setPreview] = useState<Doc | null>(null);
+  const [editFor, setEditFor] = useState<Doc | null>(null);
   const [open, setOpen] = useState<string | null>(focusId || null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -180,6 +181,9 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
 
                   <div className="flex flex-wrap gap-2">
                     <button className="btn btn-xs btn-outline" onClick={() => setPreview(d)}><FontAwesomeIcon icon={faEye} /> Preview</button>
+                    {d.status !== "completed" && !d.document_signers.some((s) => s.signed_at) && (
+                      <button className="btn btn-xs btn-outline" onClick={() => setEditFor(d)}><FontAwesomeIcon icon={faPenToSquare} /> Edit</button>
+                    )}
                     {d.status !== "completed" && (
                       <button className="btn btn-xs btn-primary" onClick={() => setSendFor(d)}>
                         <FontAwesomeIcon icon={faPaperPlane} /> {d.document_signers.length ? "Add signers / remind" : "Send for signature"}
@@ -198,6 +202,14 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
         </ul>
       )}
 
+      {editFor && (
+        <EditDocumentDialog
+          doc={editFor}
+          onClose={() => setEditFor(null)}
+          onSaved={() => { setEditFor(null); setAlert("Saved. Your text and drawings show to signers and are in the signed copy.", true); }}
+        />
+      )}
+
       {sendFor && (
         <SendDocumentDialog
           doc={sendFor}
@@ -211,8 +223,14 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
         <PdfPreviewModal
           title={preview.title}
           load={async () => {
-            const which = preview.status === "completed" ? "signed" : "original";
-            const { url, filename } = await fileLink(preview.id, which);
+            // before it's signed: the PDF with your own text and drawings on it
+            if (preview.status !== "completed") {
+              const r = await fetch(`/api/documents/${preview.id}?file=edited`);
+              if (!r.ok) throw new Error("Could not open the PDF");
+              const name = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "")?.[1] || "document.pdf";
+              return { blob: await r.blob(), filename: name };
+            }
+            const { url, filename } = await fileLink(preview.id, "signed");
             const r = await fetch(url);
             if (!r.ok) throw new Error("Could not open the PDF");
             return { blob: await r.blob(), filename };
@@ -220,6 +238,82 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
           onClose={() => setPreview(null)}
         />
       )}
+    </div>
+  );
+}
+
+// Edit the PDF yourself: add your own text, draw on it, and place fields for
+// the signers already on it. Saved without sending.
+function EditDocumentDialog({ doc, onClose, onSaved }: { doc: Doc; onClose: () => void; onSaved: () => void }) {
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const [fields, setFields] = useState<DocField[] | null>(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const people = doc.document_signers.map((s) => ({ name: s.name, email: s.email.toLowerCase() }));
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [f, link] = await Promise.all([
+          fetch(`/api/documents/${doc.id}?fields=1`).then((r) => r.json()),
+          fileLink(doc.id, "original"),
+        ]);
+        const r = await fetch(link.url);
+        if (!r.ok) throw new Error("Could not open the PDF");
+        setFields(Array.isArray(f.fields) ? f.fields : []);
+        setBlob(await r.blob());
+      } catch (e: any) {
+        setError(e?.message || "Could not open the PDF");
+      }
+    })();
+  }, [doc.id]);
+
+  const save = async () => {
+    if (!fields) return;
+    setError("");
+    if (fields.some((f) => f.type === "text" && f.assignee === "me" && !f.value?.trim())) return setError("Fill in your text boxes, or remove them.");
+    setSaving(true);
+    try {
+      const r = await fetch(`/api/documents/${doc.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Couldn't save it");
+      posthog.capture("document_edited", { items: fields.length });
+      onSaved();
+    } catch (e: any) {
+      setError(e?.message || "Couldn't save it");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[92vh] flex flex-col text-black" onClick={(e) => e.stopPropagation()}>
+        <div className="px-5 py-4 border-b flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-lg font-semibold">Edit</h3>
+            <p className="text-sm text-gray-500 truncate">{doc.title}</p>
+          </div>
+          <button className="text-gray-400 hover:text-gray-600" onClick={onClose} aria-label="Close"><FontAwesomeIcon icon={faXmark} /></button>
+        </div>
+        <div className="flex-1 min-h-0 flex flex-col p-4">
+          <p className="text-xs text-gray-500 mb-2">
+            Add your own text (For: Me) and draw on the pages.{people.length ? " You can also place fields for the people signing." : " To place signature fields, add signers with Send for signature."}
+          </p>
+          {!blob || !fields ? (
+            error ? <div className="alert alert-error text-sm">{error}</div> : <p className="text-sm text-gray-500">Loading the document…</p>
+          ) : (
+            <div className="flex-1 min-h-0">
+              <DocumentFieldEditor blob={blob} signers={people} fields={fields} onChange={setFields} />
+            </div>
+          )}
+        </div>
+        <div className="px-5 py-4 border-t flex items-center justify-end gap-2">
+          {error && blob && <span className="text-sm text-red-600 mr-auto">{error}</span>}
+          <button className="btn btn-ghost btn-sm" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary btn-sm" disabled={saving || !fields} onClick={save}>{saving ? "Saving…" : "Save"}</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -284,7 +378,7 @@ function SendDocumentDialog({ doc, contacts, onClose, onSent }: { doc: Doc; cont
     if (fields) {
       const emails = new Set(people.map((p) => p.email));
       if (fields.some((f) => f.assignee !== "me" && !emails.has(f.assignee))) return setError("Some fields are for someone who's no longer a signer. Reassign or remove them.");
-      if (fields.some((f) => f.assignee === "me" && !f.value?.trim())) return setError("Fill in the text fields assigned to you, or remove them.");
+      if (fields.some((f) => f.type === "text" && f.assignee === "me" && !f.value?.trim())) return setError("Fill in the text fields assigned to you, or remove them.");
     }
     setSending(true);
     try {
