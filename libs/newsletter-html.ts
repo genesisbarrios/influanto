@@ -105,7 +105,7 @@ const STREAMING_PLATFORMS: { label: string; icon: string; color: string; host: R
 
 function streamingPlatform(l: NLLink) {
   let host = "";
-  try { host = new URL(l.url || "").hostname.toLowerCase(); } catch {}
+  try { host = new URL(l.url || "").hostname.toLowerCase(); } catch { /* not a full URL: match by name */ }
   return (host && STREAMING_PLATFORMS.find((p) => p.host.test(host))) || STREAMING_PLATFORMS.find((p) => p.name.test(l.name || "")) || null;
 }
 

@@ -29,7 +29,7 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
     try {
       const { bytes, title } = await buildAgreementPdf(tpl, values);
       const name = `${title.replace(/[\\/:*?"<>|]+/g, "").slice(0, 120)}.pdf`;
-      const doc = await uploadDocumentPdf(new File([bytes as BlobPart], name, { type: "application/pdf" }), title);
+      const doc = await uploadDocumentPdf(new File([new Uint8Array(bytes)], name, { type: "application/pdf" }), title);
       posthog.capture("agreement_created", { template: tpl.id });
       onCreated(doc.id);
     } catch (e: any) {
