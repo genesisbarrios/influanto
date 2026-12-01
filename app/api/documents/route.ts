@@ -8,6 +8,15 @@ import { DOCUMENT_BUCKET, FREE_DOCUMENT_LIMIT, MAX_DOCUMENT_BYTES, downloadFile,
 export const dynamic = "force-dynamic";
 
 const SIGNER_FIELDS = "id, name, email, signed_at, viewed_at, last_sent_at";
+const AGREEMENT_TITLE = /^(Producer Agreement|Work for Hire Agreement|(Mixing and Mastering|Mixing|Mastering) Agreement)( - |$)/;
+
+// Where a document came from: an agreement made in Legal Agreements, or a PDF
+// uploaded to the PDF Signer. (Agreements made before they were named
+// "agreement-…" are recognised by their title.) The storage path isn't sent.
+function withSource({ file_path, ...d }: any) {
+  const agreement = /\/agreement-[^/]+\.pdf$/.test(file_path || "") || AGREEMENT_TITLE.test(d.title || "");
+  return { ...d, source: agreement ? "agreement" : "upload" };
+}
 
 // GET: your documents (newest first), with their signers
 export async function GET() {
@@ -15,11 +24,11 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { data, error } = await supabase
     .from("documents")
-    .select(`id, title, message, status, page_count, file_size, last_sent_at, completed_at, created_at, document_signers(${SIGNER_FIELDS})`)
+    .select(`id, title, message, status, page_count, file_size, file_path, last_sent_at, completed_at, created_at, document_signers(${SIGNER_FIELDS})`)
     .eq("user_id", session.user.id)
     .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ data: data ?? [] });
+  return NextResponse.json({ data: (data ?? []).map(withSource) });
 }
 
 // POST { title, path, message? }: a document from a PDF just uploaded to `path`
@@ -69,11 +78,11 @@ export async function POST(req: NextRequest) {
       file_size: bytes.length,
       page_count: pages,
     })
-    .select(`id, title, message, status, page_count, file_size, last_sent_at, completed_at, created_at, document_signers(${SIGNER_FIELDS})`)
+    .select(`id, title, message, status, page_count, file_size, file_path, last_sent_at, completed_at, created_at, document_signers(${SIGNER_FIELDS})`)
     .single();
   if (error) {
     await removeUpload();
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ data }, { status: 201 });
+  return NextResponse.json({ data: withSource(data) }, { status: 201 });
 }

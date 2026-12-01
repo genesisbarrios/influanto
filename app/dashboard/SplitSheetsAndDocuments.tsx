@@ -15,7 +15,7 @@ type Tab = "split" | "legal" | "docs";
 export default function SplitSheetsAndDocuments() {
   const [music, setMusic] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>("split");
-  // an agreement just created in Legal Agreements, opened in Documents
+  // an agreement just created in Legal Agreements, opened in the list below it
   const [created, setCreated] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,13 +56,17 @@ export default function SplitSheetsAndDocuments() {
       {tab === "split" ? (
         <SplitSheets />
       ) : tab === "legal" ? (
-        <LegalAgreements onCreated={(id) => { pick("docs"); setCreated(id); }} />
+        <>
+          <LegalAgreements onCreated={setCreated} />
+          <Documents
+            view="agreements"
+            key={created || "agreements"}
+            focusId={created || undefined}
+            notice={created ? "Agreement created. Add the people who need to sign, then place the signature fields." : undefined}
+          />
+        </>
       ) : (
-        <Documents
-          key={created || "docs"}
-          focusId={created || undefined}
-          notice={created ? "Agreement created. Add the people who need to sign, then place the signature fields." : undefined}
-        />
+        <Documents view="signer" />
       )}
     </div>
   );

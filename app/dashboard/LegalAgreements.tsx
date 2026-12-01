@@ -38,8 +38,9 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
       const shown = Object.fromEntries(tpl.inputs.filter((i) => !i.showIf || i.showIf.values.includes(values[i.showIf.key] || "")).map((i) => [i.key, values[i.key] || ""]));
       const { bytes, title } = await buildAgreementPdf(tpl, shown);
       const name = `${title.replace(/[\\/:*?"<>|]+/g, "").slice(0, 120)}.pdf`;
-      const doc = await uploadDocumentPdf(new File([new Uint8Array(bytes)], name, { type: "application/pdf" }), title);
+      const doc = await uploadDocumentPdf(new File([new Uint8Array(bytes)], name, { type: "application/pdf" }), title, "agreement");
       posthog.capture("agreement_created", { template: tpl.id });
+      setTpl(null);
       onCreated(doc.id);
     } catch (e: any) {
       if (e?.upgrade) openUpgrade("documents", e.message);

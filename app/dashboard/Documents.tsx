@@ -23,6 +23,7 @@ type Doc = {
   page_count: number;
   created_at: string;
   completed_at: string | null;
+  source?: "agreement" | "upload";
   document_signers: Signer[];
 };
 type Contact = { id: string; name: string; email: string };
@@ -38,8 +39,17 @@ async function fileLink(id: string, which: "original" | "signed", download = fal
 
 // Any PDF sent out for e-signature: upload, add signers, track who signed,
 // download the signed copy (with a signature certificate page at the end).
-export default function Documents({ focusId, notice }: { focusId?: string; notice?: string } = {}) {
-  const [docs, setDocs] = useState<Doc[]>([]);
+// view "agreements": only agreements made in Legal Agreements (sent or not).
+// view "signer": PDFs uploaded here, plus agreements once they've been sent.
+// No view (non-music accounts): everything.
+export default function Documents({ focusId, notice, view }: { focusId?: string; notice?: string; view?: "agreements" | "signer" } = {}) {
+  const [allDocs, setDocs] = useState<Doc[]>([]);
+  const docs = allDocs.filter((d) => {
+    const agreement = d.source === "agreement";
+    if (view === "agreements") return agreement;
+    if (view === "signer") return !agreement || d.status !== "draft" || d.document_signers.some((s) => s.last_sent_at);
+    return true;
+  });
   const [loaded, setLoaded] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -122,15 +132,15 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
   return (
     <div className="p-4 bg-white shadow rounded-md text-black">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-        <h2 className="text-xl font-bold">PDF Signer</h2>
-        <div className="ml-auto">
+        <h2 className="text-xl font-bold">{view === "agreements" ? "Your agreements" : "PDF Signer"}</h2>
+        <div className={`ml-auto ${view === "agreements" ? "hidden" : ""}`}>
           <input ref={fileInput} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           <button className="btn btn-primary btn-sm" disabled={uploading} onClick={() => fileInput.current?.click()}>
             <FontAwesomeIcon icon={faFilePdf} /> {uploading ? "Uploading…" : "Upload PDF"}
           </button>
         </div>
       </div>
-      <p className="text-sm text-gray-500 mb-4">Upload any PDF (a contract, a release form, an agreement) and send it to be signed. Everyone gets the signed copy, with a signature certificate on the last page.</p>
+      <p className="text-sm text-gray-500 mb-4">{view === "agreements" ? "Every agreement you've made. Open one to add signers, edit it and send it for e-signature." : <>Upload any PDF (a contract, a release form, an agreement) and send it to be signed. Everyone gets the signed copy, with a signature certificate on the last page.</>}</p>
 
       {alert && <div className={`alert mb-4 text-sm ${alertOk ? "alert-success" : "alert-error"}`}>{alert}</div>}
 
@@ -138,7 +148,7 @@ export default function Documents({ focusId, notice }: { focusId?: string; notic
         <p className="text-sm text-gray-500">Loading…</p>
       ) : docs.length === 0 ? (
         <div className="border-2 border-dashed rounded-lg p-8 text-center text-sm text-gray-500">
-          No documents yet. Upload a PDF to send it for signature.
+          {view === "agreements" ? "No agreements yet. Pick one above to make your first." : "No documents yet. Upload a PDF to send it for signature."}
         </div>
       ) : (
         <ul className="divide-y border rounded-lg">
