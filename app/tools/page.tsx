@@ -25,6 +25,7 @@ import {
   faDownload,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { YOUTUBE_DOWNLOADER_LIVE } from "@/libs/features";
 
 const calcDelayMs = (bpm: number, note: number) => {
   if (!bpm || !note) return "";
@@ -39,7 +40,7 @@ const faMetronome = {
 } as unknown as IconDefinition;
 
 // Desktop shows 4 per row, so rows are: tools 1-4, 5-8 (synth, ear training, tuner, metronome), 9+ (LUFS meter first)
-const tools: { title: string; description: string; href: string; icon: IconDefinition; color: string }[] = [
+const allTools: { title: string; description: string; href: string; icon: IconDefinition; color: string }[] = [
   {
     title: "Split Sheet Generator",
     description: "Create and export split sheets for your music collaborations.",
@@ -153,6 +154,7 @@ const tools: { title: string; description: string; href: string; icon: IconDefin
     color: "#0c4a6e",
   },
 ];
+const tools = allTools.filter((t) => YOUTUBE_DOWNLOADER_LIVE || t.href !== "/YouTube-Downloader");
 
 export default function Tools() {
   const showSidebar = useShowJoinSidebar();

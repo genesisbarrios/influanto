@@ -11,15 +11,23 @@ import { JsonLd } from "@/components/SeoContent";
 import { getSEOTags } from "@/libs/seo";
 
 export const metadata = getSEOTags({
-  title: "Influanto — Link in Bio, Newsletter & Split Sheets for Indie Artists",
+  title: "Influanto — Link in Bio, Newsletter, Split Sheets & Producer Agreements",
   description:
-    "The all-in-one marketing platform for independent artists: link in bio, release pages, electronic press kits (EPK) with Meta Pixel tracking, newsletter and mailing list, split sheet generator, QR codes, and a playlist curator contact tool. Free to start.",
+    "The all-in-one marketing platform for independent artists: link in bio, release pages, electronic press kits (EPK) with Meta Pixel tracking, newsletter and mailing list, split sheet generator, producer agreements and beat licenses, legal agreement templates, a PDF signer for e-signatures, QR codes, and a playlist curator contact tool. Free to start.",
   keywords: [
     "music marketing platform",
     "indie artist tools",
     "link in bio for musicians",
     "newsletter for musicians",
     "split sheet generator",
+    "producer agreement template",
+    "beat license agreement",
+    "exclusive beat license contract",
+    "work for hire agreement music",
+    "mixing and mastering agreement",
+    "music contract templates",
+    "pdf signer",
+    "e-signature for musicians",
     "playlist curator tool",
     "qr code generator",
     "release pages",

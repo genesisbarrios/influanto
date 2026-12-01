@@ -81,8 +81,8 @@ const features = [
     ),
   },
   {
-    title: "Split Sheets",
-    description: "Create split sheets to document every collaboration. Add each contributor's role and ownership %, send it to your collaborators to sign online, and download a signed PDF with an ownership chart.",
+    title: "Split Sheets, Producer Agreements & PDF Signer",
+    description: "Create split sheets to document every collaboration: add each contributor's role and ownership %, send it to your collaborators to sign online, and download a signed PDF with an ownership chart. Make producer agreements (exclusive, non-exclusive or unlimited-streams beat licenses), work for hire and mixing & mastering agreements from templates, and send any PDF for e-signature with the PDF Signer. Add your own text and drawings, and signers sign from an email link with no account needed.",
     type: "image",
     path: "/splitsheet_feature.png",
     width: 998,

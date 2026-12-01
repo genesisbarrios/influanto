@@ -17,6 +17,7 @@ const Hero = () => {
           <Link href="/link-in-bio" className="link link-hover">Link In Bio</Link>, Release Pages, Electronic Press Kits (EPK),{" "}
           <Link href="/blog/how-to-set-up-meta-pixel-for-musicians" className="link link-hover">Meta Pixel Tracking</Link>,{" "}
           <Link href="/split-sheets" className="link link-hover">Split Sheets</Link>,{" "}
+          Producer Agreements &amp; Beat Licenses, Legal Agreements, PDF Signer (e-signatures),{" "}
           <Link href="/newsletter" className="link link-hover">Newsletter & Mailing List</Link>,{" "}
           <Link href="/qr-code-generator" className="link link-hover">QR Code Generator</Link>, and{" "}
           <Link href="/playlist-curator-tool" className="link link-hover">Playlist Curator Contact Tool</Link>.

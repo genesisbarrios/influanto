@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
 import { getSEOTags } from "@/libs/seo";
+import { YOUTUBE_DOWNLOADER_LIVE } from "@/libs/features";
 
 // The page is a client component, so its title/description live here to be
 // server-rendered for search engines.
@@ -16,5 +18,6 @@ export const metadata = getSEOTags({
 });
 
 export default function Layout({ children }: { children: ReactNode }) {
+  if (!YOUTUBE_DOWNLOADER_LIVE) notFound();
   return children;
 }
