@@ -12,6 +12,8 @@ export type TemplateInput = {
   options?: string[];
   default?: string;
   hint?: string;
+  /** Only show (and use) this input when another input has one of these values. */
+  showIf?: { key: string; values: string[] };
 };
 
 type Section = { heading: string; body: string[] };
@@ -41,16 +43,39 @@ const prettyDate = (s: string) => {
 };
 const dateVal = (v: Record<string, string>, k: string) => ((v[k] || "").trim() ? prettyDate(v[k].trim()) : BLANK);
 
+const EXCLUSIVE = "Exclusive License";
+const NON_EXCLUSIVE = "Non-Exclusive Beat License";
+const NON_EXCLUSIVE_UNLIMITED = "Non-Exclusive Unlimited Streams";
+
+// Producer Agreement section 6: what the Artist gets, by license type.
+const licenseSection = (v: Record<string, string>): Section => {
+  const license = v.license || EXCLUSIVE;
+  if (license === EXCLUSIVE) {
+    return { heading: "6. Exclusive License and Ownership", body: [`This is an exclusive license. Upon full payment of the Fee, the Artist will own the sound recording copyright in the Master(s), subject to the Producer's royalty and publishing rights in this Agreement. The Producer keeps ownership of any pre-existing sounds, presets, drum kits and production elements, and may not license or sell the same instrumental to anyone else once the Fee is paid. Any earlier non-exclusive licenses of the instrumental to others remain in effect.`] };
+  }
+  const cap = (v.streamCap || "").trim();
+  const capNum = cap && !isNaN(Number(cap)) ? Number(cap).toLocaleString("en-US") : cap;
+  const limit = license === NON_EXCLUSIVE_UNLIMITED
+    ? `with no limit on the number of streams`
+    : `up to a total of ${capNum || BLANK} streams of the Master(s), combined across all platforms (the "Stream Cap"). Once the Master(s) reach the Stream Cap, the Artist must get a new license or an upgrade from the Producer before continuing to distribute them`;
+  return {
+    heading: "6. Non-Exclusive License and Ownership",
+    body: [`This is a non-exclusive license. Upon full payment of the Fee, the Producer grants the Artist the right to use the instrumental in the Master(s) and to release, distribute, stream and perform the Master(s) commercially, ${limit}. The Producer keeps ownership of the instrumental and may license or sell it to others. The Artist owns the recording of the Artist's own performance in the Master(s), but may not register the instrumental alone for Content ID or claim it as the Artist's own. If the Producer later sells exclusive rights to the instrumental, this license stays in effect on its terms.`],
+  };
+};
+
 export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
   {
     id: "producer",
     name: "Producer Agreement",
-    summary: "A producer makes or provides the beat/production for an artist's song: fee, royalty points, publishing split and credit.",
+    summary: "A producer makes or provides the beat/production for an artist's song: exclusive or non-exclusive license, fee, royalty points, publishing split and credit.",
     inputs: [
       { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
       { key: "producer", label: "Producer (legal name)", placeholder: "Jane Doe p/k/a DJ Jane" },
       { key: "artist", label: "Artist (legal name)", placeholder: "John Smith p/k/a Johnny" },
       { key: "songs", label: "Song title(s)", placeholder: "Song title" },
+      { key: "license", label: "License", type: "select", options: [EXCLUSIVE, NON_EXCLUSIVE, NON_EXCLUSIVE_UNLIMITED], default: EXCLUSIVE },
+      { key: "streamCap", label: "Stream cap (total streams allowed)", type: "number", placeholder: "100000", showIf: { key: "license", values: [NON_EXCLUSIVE] } },
       { key: "fee", label: "Producer fee (USD)", type: "number", placeholder: "500" },
       { key: "points", label: "Producer royalty (% of master royalties)", type: "number", placeholder: "3" },
       { key: "publishing", label: "Producer share of publishing (%)", type: "number", placeholder: "50" },
@@ -67,7 +92,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
         { heading: "3. Producer Fee", body: [`The Artist will pay the Producer a fee of ${money(v, "fee")} (the "Fee"). Unless agreed otherwise in writing, the Fee is due in full before delivery of the final Master(s). The Fee is non-refundable and is not recoupable from the Producer's royalties.`] },
         { heading: "4. Producer Royalty", body: [`The Producer will receive a royalty of ${pct(v, "points")} of all net master royalties and income the Artist receives from the exploitation of the Master(s), including streaming, downloads, physical sales, sync licenses and other uses, from the first dollar earned. The Artist will add the Producer to the royalty splits for the Master(s) at ${pct(v, "points")} with the Artist's distributor or royalty split service, so the Producer's share is paid directly. For any income not paid through those splits, the Artist will account to the Producer at least twice a year with a statement and payment of any royalties due, and will provide reasonable access to records on request.`] },
         { heading: "5. Publishing", body: [`The Parties agree the Producer owns ${pct(v, "publishing")} of the musical composition(s) embodied in the Master(s) (the "Composition"), including writer's and publisher's shares, and the Artist and any other writers own the remainder. Each Party may register its share with its performing rights organization, publishing administrator and the Mechanical Licensing Collective.`] },
-        { heading: "6. Ownership of the Masters", body: [`Upon full payment of the Fee, the Artist will own the sound recording copyright in the Master(s), subject to the Producer's royalty and publishing rights in this Agreement. The Producer keeps ownership of any pre-existing sounds, presets, drum kits and production elements, and may not license the same instrumental to anyone else once the Fee is paid.`] },
+        licenseSection(v),
         { heading: "7. Credit", body: [`The Artist will credit the Producer as "${val(v, "credit")}" wherever credits for the Master(s) appear, including streaming services, physical packaging and video descriptions, where the platform allows. Unintentional failure to give credit is not a breach, provided the Artist corrects it within a reasonable time after notice.`] },
         { heading: "8. Samples", body: [`The Producer confirms the production is original, or that the Producer will identify any samples or third-party material in writing before delivery. The Party who added a sample is responsible for clearing it unless the Parties agree otherwise in writing.`] },
         { heading: "9. Name and Likeness", body: [`The Artist may use the Producer's name, approved likeness and biography to promote the Master(s). The Producer may use the Master(s) and the Artist's name to promote the Producer's services (for example, in a portfolio or reel) after the Master(s) are publicly released.`] },

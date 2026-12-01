@@ -27,7 +27,9 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
     setBusy(true);
     setError("");
     try {
-      const { bytes, title } = await buildAgreementPdf(tpl, values);
+      // Inputs hidden by the current choices don't go into the agreement.
+      const shown = Object.fromEntries(tpl.inputs.filter((i) => !i.showIf || i.showIf.values.includes(values[i.showIf.key] || "")).map((i) => [i.key, values[i.key] || ""]));
+      const { bytes, title } = await buildAgreementPdf(tpl, shown);
       const name = `${title.replace(/[\\/:*?"<>|]+/g, "").slice(0, 120)}.pdf`;
       const doc = await uploadDocumentPdf(new File([new Uint8Array(bytes)], name, { type: "application/pdf" }), title);
       posthog.capture("agreement_created", { template: tpl.id });
@@ -66,7 +68,7 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
           </div>
           <p className="text-sm text-gray-500 mb-4">Fill in the terms. Anything left blank becomes a line to fill in by hand.</p>
           <div className="space-y-3">
-            {tpl.inputs.map((i) => (
+            {tpl.inputs.filter((i) => !i.showIf || i.showIf.values.includes(values[i.showIf.key] || "")).map((i) => (
               <label key={i.key} className="block text-sm font-medium">
                 {i.label}
                 {i.type === "textarea" ? (
