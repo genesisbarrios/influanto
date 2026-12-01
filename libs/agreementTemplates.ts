@@ -14,6 +14,8 @@ export type TemplateInput = {
   hint?: string;
   /** Only show (and use) this input when another input has one of these values. */
   showIf?: { key: string; values: string[] };
+  /** A person's name that can be filled in from saved contacts. */
+  contact?: boolean;
 };
 
 type Section = { heading: string; body: string[] };
@@ -71,8 +73,8 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
     summary: "A producer makes or provides the beat/production for an artist's song: exclusive or non-exclusive license, fee, royalty points, publishing split and credit.",
     inputs: [
       { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
-      { key: "producer", label: "Producer (legal name)", placeholder: "Jane Doe p/k/a DJ Jane" },
-      { key: "artist", label: "Artist (legal name)", placeholder: "John Smith p/k/a Johnny" },
+      { key: "producer", label: "Producer (legal name)", placeholder: "Jane Doe p/k/a DJ Jane", contact: true },
+      { key: "artist", label: "Artist (legal name)", placeholder: "John Smith p/k/a Johnny", contact: true },
       { key: "songs", label: "Song title(s)", placeholder: "Song title" },
       { key: "license", label: "License", type: "select", options: [EXCLUSIVE, NON_EXCLUSIVE, NON_EXCLUSIVE_UNLIMITED], default: EXCLUSIVE },
       { key: "streamCap", label: "Stream cap (total streams allowed)", type: "number", placeholder: "100000", showIf: { key: "license", values: [NON_EXCLUSIVE] } },
@@ -111,8 +113,8 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
     summary: "Hire someone (a musician, engineer, designer, videographer) for a project. You own everything they make for it.",
     inputs: [
       { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
-      { key: "client", label: "Hiring party (legal name)", placeholder: "John Smith p/k/a Johnny" },
-      { key: "contractor", label: "Contractor (legal name)", placeholder: "Alex Lee" },
+      { key: "client", label: "Hiring party (legal name)", placeholder: "John Smith p/k/a Johnny", contact: true },
+      { key: "contractor", label: "Contractor (legal name)", placeholder: "Alex Lee", contact: true },
       { key: "work", label: "Description of the work", type: "textarea", placeholder: "Record guitar parts for the song \"Title\", including two takes per section." },
       { key: "deadline", label: "Deadline", type: "date" },
       { key: "fee", label: "Payment (USD)", type: "number", placeholder: "300" },
@@ -146,8 +148,8 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
     summary: "An engineer mixes and/or masters songs for an artist: fee, revision rounds, delivery files and credit. The artist owns the final mixes and masters.",
     inputs: [
       { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
-      { key: "engineer", label: "Engineer (legal name)", placeholder: "Jane Doe" },
-      { key: "artist", label: "Artist / client (legal name)", placeholder: "John Smith p/k/a Johnny" },
+      { key: "engineer", label: "Engineer (legal name)", placeholder: "Jane Doe", contact: true },
+      { key: "artist", label: "Artist / client (legal name)", placeholder: "John Smith p/k/a Johnny", contact: true },
       { key: "service", label: "Services", type: "select", options: ["Mixing and Mastering", "Mixing", "Mastering"], default: "Mixing and Mastering" },
       { key: "songs", label: "Song title(s)", placeholder: "Song title" },
       { key: "fee", label: "Total fee (USD)", type: "number", placeholder: "250" },

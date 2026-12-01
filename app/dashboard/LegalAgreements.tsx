@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import apiClient from "@/libs/api";
 import posthog from "posthog-js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faFileSignature } from "@fortawesome/free-solid-svg-icons";
@@ -15,6 +16,12 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [contacts, setContacts] = useState<{ id: string; name: string; role?: string }[]>([]);
+
+  // Saved collaborator contacts, to fill in the parties' names
+  useEffect(() => {
+    apiClient.get("/collaborator-contacts").then((r: any) => setContacts(r.data ?? [])).catch(() => {});
+  }, []);
 
   const choose = (t: AgreementTemplate) => {
     setTpl(t);
@@ -77,6 +84,27 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
                   <select className={field} value={values[i.key] || ""} onChange={(e) => setValues((v) => ({ ...v, [i.key]: e.target.value }))}>
                     {(i.options || []).map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
+                ) : i.contact ? (
+                  <div className="flex gap-2">
+                    <input
+                      className={field}
+                      maxLength={200}
+                      placeholder={i.placeholder}
+                      value={values[i.key] || ""}
+                      onChange={(e) => setValues((v) => ({ ...v, [i.key]: e.target.value }))}
+                    />
+                    {contacts.length > 0 && (
+                      <select
+                        className="mt-1 px-2 py-2 border border-gray-300 rounded-md text-sm bg-white font-normal w-36 shrink-0"
+                        aria-label={`Fill ${i.label} from contacts`}
+                        value=""
+                        onChange={(e) => { const c = contacts.find((x) => x.id === e.target.value); if (c) setValues((v) => ({ ...v, [i.key]: c.name })); }}
+                      >
+                        <option value="">From contacts</option>
+                        {contacts.map((c) => <option key={c.id} value={c.id}>{c.name}{c.role ? ` (${c.role})` : ""}</option>)}
+                      </select>
+                    )}
+                  </div>
                 ) : (
                   <input
                     className={field}
