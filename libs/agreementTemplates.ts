@@ -56,7 +56,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
       { key: "publishing", label: "Producer share of publishing (%)", type: "number", placeholder: "50" },
       { key: "credit", label: "Producer credit", placeholder: "Produced by DJ Jane" },
       { key: "delivery", label: "Delivery date", type: "date" },
-      { key: "state", label: "Governing law (state)", placeholder: "Florida" },
+      { key: "state", label: "Governing law (state/country)", placeholder: "Florida, USA" },
     ],
     build: (v) => ({
       title: "Producer Agreement",
@@ -72,7 +72,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
         { heading: "8. Samples", body: [`The Producer confirms the production is original, or that the Producer will identify any samples or third-party material in writing before delivery. The Party who added a sample is responsible for clearing it unless the Parties agree otherwise in writing.`] },
         { heading: "9. Name and Likeness", body: [`The Artist may use the Producer's name, approved likeness and biography to promote the Master(s). The Producer may use the Master(s) and the Artist's name to promote the Producer's services (for example, in a portfolio or reel) after the Master(s) are publicly released.`] },
         { heading: "10. Warranties", body: [`Each Party confirms it has the right to enter into this Agreement and that its contributions do not, to its knowledge, infringe the rights of any third party. Each Party will indemnify the other against claims arising from a breach of its own warranties.`] },
-        { heading: "11. General", body: [`This Agreement is governed by the laws of the State of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+        { heading: "11. General", body: [`This Agreement is governed by the laws of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
       ],
       parties: [
         { role: "Producer", name: (v.producer || "").trim() },
@@ -93,7 +93,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
       { key: "fee", label: "Payment (USD)", type: "number", placeholder: "300" },
       { key: "paymentTerms", label: "Payment terms", placeholder: "50% upfront, 50% on delivery", default: "Paid in full within 7 days of delivery" },
       { key: "credit", label: "Credit (optional)", placeholder: "Guitar by Alex Lee" },
-      { key: "state", label: "Governing law (state)", placeholder: "Florida" },
+      { key: "state", label: "Governing law (state/country)", placeholder: "Florida, USA" },
     ],
     build: (v) => ({
       title: "Work for Hire Agreement",
@@ -107,7 +107,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
         { heading: "6. Independent Contractor", body: [`The Contractor is an independent contractor, not an employee, partner or agent of the Client. The Contractor is responsible for their own taxes, equipment and expenses unless the Parties agree otherwise in writing.`] },
         { heading: "7. Originality", body: [`The Contractor confirms the Work Product is original, does not include third-party material (including samples, stock footage or fonts) without the Client's written approval, and does not, to the Contractor's knowledge, infringe anyone's rights.`] },
         { heading: "8. Confidentiality", body: [`The Contractor will keep unreleased music, plans and other non-public information received from the Client confidential, and will not share or release the Work Product without the Client's written permission. The Contractor may show the Work Product in a portfolio only after the Client has released it publicly.`] },
-        { heading: "9. General", body: [`This Agreement is governed by the laws of the State of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+        { heading: "9. General", body: [`This Agreement is governed by the laws of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
       ],
       parties: [
         { role: "Client", name: (v.client || "").trim() },
@@ -130,7 +130,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
       { key: "revisions", label: "Revision rounds included", type: "number", default: "3" },
       { key: "delivery", label: "Delivery date", type: "date" },
       { key: "credit", label: "Engineer credit", placeholder: "Mixed & mastered by Jane Doe" },
-      { key: "state", label: "Governing law (state)", placeholder: "Florida" },
+      { key: "state", label: "Governing law (state/country)", placeholder: "Florida, USA" },
     ],
     build: (v) => {
       const service = (v.service || "Mixing and Mastering").trim();
@@ -153,7 +153,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
           { heading: "7. Credit", body: [`Where credits are given, the Artist will make reasonable efforts to credit the Engineer as "${val(v, "credit")}". Failure to give credit is not a breach, provided the Artist corrects it within a reasonable time after notice where possible.`] },
           { heading: "8. Files and Confidentiality", body: [`The Engineer will keep session files for at least 90 days after delivery and is not responsible for them after that. The Engineer will keep unreleased music confidential and will not share it without the Artist's permission, except to show it in a portfolio after public release.`] },
           { heading: "9. Cancellation", body: [`Either Party may end this Agreement with written notice. If the Artist cancels after work has started, any upfront payment is non-refundable and the Artist pays for work completed to date. If the Engineer cancels before delivery, the Engineer refunds payments for work not delivered.`] },
-          { heading: "10. General", body: [`This Agreement is governed by the laws of the State of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+          { heading: "10. General", body: [`This Agreement is governed by the laws of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
         ],
         parties: [
           { role: "Engineer", name: (v.engineer || "").trim() },
