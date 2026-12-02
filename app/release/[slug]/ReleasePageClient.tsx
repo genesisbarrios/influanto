@@ -325,7 +325,7 @@ const ReleasePageView = () => {
       case "apple music":
         return faApple;
       case "tidal":
-        return faAmazon; // Replace with Tidal icon if available
+        return null; // no Font Awesome icon: rendered as /tidal.png
       case "youtube":
         return faYoutube;
       case "soundcloud":
@@ -572,7 +572,13 @@ const renderMerchSection = () => {
                   flex: 1,
                   fontFamily: font
                 }}>
-                  {platformIcon && (
+                  {platformName === "Tidal" ? (
+                    // Font Awesome has no Tidal icon
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "20px", height: "20px", marginRight: "10px", borderRadius: "50%", backgroundColor: "#fff", padding: 2, boxSizing: "border-box", flexShrink: 0 }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/tidal.png" alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                    </span>
+                  ) : platformIcon && (
                     <FontAwesomeIcon
                       icon={platformIcon}
                       style={{
