@@ -7,7 +7,6 @@ import ReleasePageAnalytics from "@/components/ReleasePageAnalytics";
 import posthog from "posthog-js";
 import { openUpgrade } from "@/components/UpgradeModal";
 import { parseColorValue, combineColor } from "@/libs/color";
-import { deleteCloudinaryImage } from "@/libs/cloudinary-client";
 import ImagePicker from "@/components/ImagePicker";
 import CustomMerchLinksEditor from "@/components/CustomMerchLinksEditor";
 import EpkEditor from "@/components/EpkEditor";
@@ -297,10 +296,7 @@ const ReleasePages = ({ mode = "release" }: { mode?: "release" | "epk" }) => {
   const handleImageUpload = (result: any) => {
     const imageUrl = result.info?.secure_url ||
       `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/v${result.info.version}/${result.info.public_id || result.info.publicId}.${result.info.format || "png"}`;
-    const oldImage = editingPage?.image;
     setEditingPage({ ...editingPage, image: imageUrl });
-    // Replacing — clean up the previous image from Cloudinary
-    if (oldImage && oldImage !== imageUrl) deleteCloudinaryImage(oldImage);
     loadGallery();
   };
 
@@ -969,7 +965,7 @@ const removeCustomLink = (index: number) => {
                           <button type="button" title="Change image" onClick={() => setImagePickerOpen(true)}
                             style={{ width: 32, height: 32, borderRadius: 8, border: "none", background: "rgba(0,0,0,0.6)", color: "#fff", cursor: "pointer", fontSize: 14 }}><FontAwesomeIcon icon={faPen} /></button>
                           <button type="button" title="Delete image"
-                            onClick={async () => { const old = editingPage.image; setEditingPage({ ...editingPage, image: "" }); await deleteCloudinaryImage(old); }}
+                            onClick={() => setEditingPage({ ...editingPage, image: "" })}
                             style={{ width: 32, height: 32, borderRadius: 8, border: "none", background: "rgba(220,38,38,0.85)", color: "#fff", cursor: "pointer", fontSize: 14 }}><FontAwesomeIcon icon={faTrash} /></button>
                         </div>
                       </div>
@@ -1181,7 +1177,7 @@ const removeCustomLink = (index: number) => {
                 {brandLogoUrl && (
                   <div className="flex items-center gap-3 mb-3">
                     <img src={brandLogoUrl} alt="Brand logo" className="h-12 object-contain rounded border border-purple-200 bg-white p-1" />
-                    <button type="button" className="btn btn-xs btn-error text-white" onClick={async () => { const old = brandLogoUrl; setBrandLogoUrl(""); await deleteCloudinaryImage(old); }}><FontAwesomeIcon icon={faTrash} className="mr-1" /> Remove</button>
+                    <button type="button" className="btn btn-xs btn-error text-white" onClick={() => setBrandLogoUrl("")}><FontAwesomeIcon icon={faTrash} className="mr-1" /> Remove</button>
                   </div>
                 )}
                 <div className="flex flex-col gap-2">
@@ -1368,7 +1364,7 @@ const removeCustomLink = (index: number) => {
                         <button type="button" title="Change image" onClick={() => setEditImagePickerOpen(true)}
                           style={{ width: 28, height: 28, borderRadius: 6, border: "none", background: "rgba(0,0,0,0.6)", color: "#fff", cursor: "pointer", fontSize: 12 }}><FontAwesomeIcon icon={faPen} /></button>
                         <button type="button" title="Delete image"
-                          onClick={async () => { const old = editingPage.image; setEditingPage({ ...editingPage, image: "" }); await deleteCloudinaryImage(old); }}
+                          onClick={() => setEditingPage({ ...editingPage, image: "" })}
                           style={{ width: 28, height: 28, borderRadius: 6, border: "none", background: "rgba(220,38,38,0.85)", color: "#fff", cursor: "pointer", fontSize: 12 }}><FontAwesomeIcon icon={faTrash} /></button>
                       </div>
                     </div>
@@ -1565,7 +1561,7 @@ const removeCustomLink = (index: number) => {
                 {brandLogoUrl && (
                   <div className="flex items-center gap-3 mb-3">
                     <img src={brandLogoUrl} alt="Brand logo" className="h-12 object-contain rounded border border-purple-200 bg-white p-1" />
-                    <button type="button" className="btn btn-xs btn-error text-white" onClick={async () => { const old = brandLogoUrl; setBrandLogoUrl(""); await deleteCloudinaryImage(old); }}><FontAwesomeIcon icon={faTrash} className="mr-1" /> Remove</button>
+                    <button type="button" className="btn btn-xs btn-error text-white" onClick={() => setBrandLogoUrl("")}><FontAwesomeIcon icon={faTrash} className="mr-1" /> Remove</button>
                   </div>
                 )}
                 <div className="flex flex-col gap-2">

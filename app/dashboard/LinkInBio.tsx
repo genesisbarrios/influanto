@@ -11,7 +11,6 @@ import ButtonSupport from "@/components/ButtonSupport";
 import ButtonEdit from "@/components/ButtonEdit";
 import LinkInBioAnalytics from "@/components/LinkInBioAnalytics";
 import { parseColorValue, combineColor } from "@/libs/color";
-import { deleteCloudinaryImage } from "@/libs/cloudinary-client";
 import ImagePicker from "@/components/ImagePicker";
 import CustomMerchLinksEditor from "@/components/CustomMerchLinksEditor";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -412,22 +411,10 @@ const LinkInBio = () => {
     setLinks(newLinks);
   };
 
-  const removeLink = async (index: number) => {
-    const imageToDelete = links[index]?.image;
-    if (imageToDelete) {
-      try {
-        let publicId = imageToDelete.split('/').slice(-2).join('/').split('.')[0];
-        publicId = publicId.substring(publicId.indexOf('/') + 1);
-        if (publicId) {
-          await apiClient.delete('/delete-image', {
-            data: { publicId },
-            headers: { 'Content-Type': 'application/json' }
-          });
-        }
-      } catch (error) {
-        console.error('Error deleting image from Cloudinary:', error.response?.data || error.message);
-      }
-    }
+  // Images are never deleted from Cloudinary here: the same image can be used
+  // on other links and pages (the image picker's gallery), and the page may
+  // not be saved yet, so deleting broke images once the CDN cache expired.
+  const removeLink = (index: number) => {
     const newLinks = links.filter((_: any, i: any) => i !== index);
     setLinks(newLinks);
   };
@@ -441,11 +428,8 @@ const LinkInBio = () => {
   const handleImageUpload = (index: number, result: any) => {
     const imageUrl = result.info.secure_url ||
       `https://res.cloudinary.com/${cloudName}/image/upload/v${result.info.version}/${result.info.public_id}.${result.info.format}`;
-    const old = links[index]?.image;
     updateLink(index, 'image', imageUrl);
     try { document.body.style.overflow = ''; } catch (err) { /* ignore */ }
-    // Unique publicId per upload — the old asset is now orphaned, clean it up.
-    if (old && old !== imageUrl) deleteCloudinaryImage(old);
     loadGallery();
   };
 
@@ -860,7 +844,7 @@ const LinkInBio = () => {
                       <div className="flex items-center gap-2">
                         <button type="button" onClick={() => setPicker({ type: 'link', index })} title="Change image" className="btn btn-sm btn-outline btn-narrow" style={{ fontFamily: linkInBio?.font || 'inherit' }}><FontAwesomeIcon icon={faPen} className="mr-1" /> Change</button>
                         <button type="button" title="Delete image"
-                          onClick={async () => { const old = link.image; updateLink(index, 'image', ''); await deleteCloudinaryImage(old); }}
+                          onClick={() => updateLink(index, 'image', '')}
                           className="btn btn-sm btn-error btn-narrow text-white"><FontAwesomeIcon icon={faTrash} /></button>
                       </div>
                     ) : (
@@ -1137,7 +1121,7 @@ const LinkInBio = () => {
                     type="button"
                     className="btn btn-xs btn-error text-white"
                     title="Delete logo"
-                    onClick={async () => { const old = brandLogoUrl; setBrandLogoUrl(""); await deleteCloudinaryImage(old); }}
+                    onClick={() => setBrandLogoUrl("")}
                   >
                     <FontAwesomeIcon icon={faTrash} className="mr-1" /> Delete
                   </button>
@@ -1462,9 +1446,7 @@ const LinkInBio = () => {
               } else {
                 const url = result.info.secure_url ||
                   `https://res.cloudinary.com/${cloudName}/image/upload/v${result.info.version}/${result.info.public_id}.${result.info.format}`;
-                const old = brandLogoUrl;
                 setBrandLogoUrl(url);
-                if (old && old !== url) deleteCloudinaryImage(old);
                 loadGallery();
               }
             }}
