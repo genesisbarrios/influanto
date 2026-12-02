@@ -15,6 +15,7 @@ import { getVideoEmbedUrl } from "@/libs/videoEmbed";
 import { PLATFORM_COLORS } from "@/libs/platformColors";
 import { epkMusicLinks } from "@/libs/streamingLinks";
 import { normalizeUrl, BEAT_STORES, BeatStore } from "@/libs/urls";
+import ViewOnMobileQR from "@/components/ViewOnMobileQR";
 
 const fallbackImageUrl = "https://images.pexels.com/photos/399772/pexels-photo-399772.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1";
 
@@ -634,6 +635,8 @@ const renderMerchSection = () => {
         fontFamily: font,
       }}
     >
+      {/* desktop only: scan to open this page on a phone (this address, so custom domains work too) */}
+      {!isEpk && typeof window !== "undefined" && <ViewOnMobileQR url={window.location.origin + window.location.pathname} />}
       {user?.metaPixelId && (
         <MetaPixel
           pixelId={user.metaPixelId}
