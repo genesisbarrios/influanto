@@ -470,7 +470,7 @@ ${(data?.user?.name as string) || ''}`,
                 </div>
               </div>
 
-              <p className="text-sm text-gray-700 truncate sm:whitespace-normal sm:overflow-visible">{playlist.description || "No description available"}</p>
+              <p className="text-sm text-gray-700 truncate sm:whitespace-normal sm:line-clamp-2">{playlist.description || "No description available"}</p>
 
               <div className="text-xs text-gray-700 space-x-2">
                 {playlist.externalUrl && (
