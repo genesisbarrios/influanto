@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import supabase, { mapUser, mapReleasePage, findReleasePageBySlug } from "@/libs/supabase";
 import { getSEOTags } from "@/libs/seo";
+import { usesSplitSheets } from "@/libs/categories";
 
 // Link-preview / SEO metadata shared by /release/[slug] and /epk/[slug].
 // EPK pages canonicalize to /epk/<slug>, release pages to /release/<slug>.
@@ -15,6 +16,7 @@ export async function buildReleaseMetadata(slug: string): Promise<Metadata> {
   const releasePage = mapReleasePage(releasePageRow);
 
   let user = null;
+  let category: unknown = null;
   if (releasePage) {
     const { data: userRow } = await supabase
       .from("users")
@@ -22,17 +24,19 @@ export async function buildReleaseMetadata(slug: string): Promise<Metadata> {
       .eq("id", releasePage.userId)
       .single();
     user = mapUser(userRow);
+    category = (userRow as any)?.category;
   }
 
   const songName = releasePage?.name || slug;
   const username = user?.username || slug;
   const isEpk = releasePage?.pageType === "epk";
-  const title = isEpk ? `${songName} — Electronic Press Kit (EPK)` : `Stream ${songName} by ${username}`;
+  const portfolio = isEpk && !usesSplitSheets(category);
+  const title = portfolio ? `${songName} — Portfolio` : isEpk ? `${songName} — Electronic Press Kit (EPK)` : `Stream ${songName} by ${username}`;
   const description =
     releasePage?.description ||
-    (isEpk ? `${songName}'s electronic press kit: bio, music, videos, shows, photos, and booking contact.` : `Listen to ${songName} by ${username} on Influanto.`);
+    (portfolio ? `${songName}'s portfolio: bio, work, videos, projects, and contact.` : isEpk ? `${songName}'s electronic press kit: bio, music, videos, shows, photos, and booking contact.` : `Listen to ${songName} by ${username} on Influanto.`);
   const image = releasePage?.image || user?.image || fallbackImageUrl;
-  const base = isEpk ? "epk" : "release";
+  const base = portfolio ? "portfolio" : isEpk ? "epk" : "release";
   const url = `https://www.influanto.com/${base}/${releasePage?.slug || slug}`;
 
   return getSEOTags({

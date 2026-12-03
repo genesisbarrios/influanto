@@ -60,7 +60,7 @@ export default function Dashboard() {
   }, [musicRoles, activeComponent]);
   const tabs = TABS
     .filter((t) => musicRoles || t.key !== 'curator-search')
-    .map((t) => (t.key === 'split-sheets' && !musicRoles ? { ...t, label: 'PDF Signer' } : t));
+    .map((t) => (t.key === 'split-sheets' && !musicRoles ? { ...t, label: 'PDF Signer' } : t.key === 'epk' && !musicRoles ? { ...t, label: 'Portfolio' } : t));
 
   // Allow deep-linking to a tab, e.g. /dashboard?tab=split-sheets (used after signing)
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function Dashboard() {
     // Distinct keys so switching between these two tabs remounts the editor
     // (otherwise React reuses it and keeps the other tab's list)
     'release-page': <ReleasePage key="release" />,
-    'epk': <ReleasePage key="epk" mode="epk" />,
+    'epk': <ReleasePage key="epk" mode="epk" portfolio={!musicRoles} />,
     'qr-code-generator': <QRCodeGenerator />,
     'split-sheets': <SplitSheetsAndDocuments />,
     'outreach': <Outreach />,

@@ -38,7 +38,7 @@ const fallbackImageUrl = "https://images.pexels.com/photos/399772/pexels-photo-3
 import SettingsDropdown from "@/components/SettingsDropdown";
 import { normalizeUrl, BEAT_STORES, BeatStore } from "@/libs/urls";
 import ArtistIdHelpModal from "@/components/ArtistIdHelpModal";
-import { MUSIC_CATEGORIES } from "@/libs/categories";
+import { MUSIC_CATEGORIES, usesSplitSheets } from "@/libs/categories";
 
 
 const Profile =  () => {
@@ -1601,7 +1601,7 @@ const handleYouTubeMusicChange = (e: any) => {
                   ...(e.target.checked && !prev.pageId && !prev.url && epkPages[0] ? { pageId: String(epkPages[0].id) } : {}),
                 }))}
               />
-              Display EPK
+              Display {usesSplitSheets(category) ? "EPK" : "Portfolio"}
             </label>
             {epkLink.enabled && (
               <div className="mt-1 mb-2">
@@ -1621,7 +1621,7 @@ const handleYouTubeMusicChange = (e: any) => {
                   <input
                     type="text"
                     className="input mb-2 w-3/4"
-                    placeholder="EPK link (https://…)"
+                    placeholder={`${usesSplitSheets(category) ? "EPK" : "Portfolio"} link (https://…)`}
                     value={epkLink.url || ""}
                     onChange={(e) => setEpkLink(prev => ({ ...prev, url: e.target.value, pageId: "" }))}
                   />

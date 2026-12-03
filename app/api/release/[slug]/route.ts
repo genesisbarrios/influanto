@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import supabase, { mapPublicUser, mapReleasePage, findReleasePageBySlug } from "@/libs/supabase";
 import { isNewsletterFull } from "@/libs/newsletter-limit";
 import { resolveEpkReleases } from "@/libs/epkReleases";
+import { usesSplitSheets } from "@/libs/categories";
 
 // Always serve fresh data — never cache this public lookup.
 export const dynamic = "force-dynamic";
@@ -33,7 +34,11 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
     const newsletterFull = await isNewsletterFull(user.id);
 
     const page: any = mapReleasePage(releasePage);
-    if (page.pageType === "epk") page.epkReleases = await resolveEpkReleases(releasePage.user_id, releasePage.epk);
+    if (page.pageType === "epk") {
+      page.epkReleases = await resolveEpkReleases(releasePage.user_id, releasePage.epk);
+      // non-music accounts: the EPK is called a Portfolio
+      page.portfolio = !usesSplitSheets(user.category);
+    }
 
     return NextResponse.json(
       { data: { releasePage: page, user: { ...mapPublicUser(user), newsletterFull } } },

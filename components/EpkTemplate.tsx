@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEnvelope, faFileArrowDown, faFilePdf, faLocationDot, faChevronLeft, faChevronRight, faXmark, faQuoteLeft } from "@fortawesome/free-solid-svg-icons";
-import { withEpkDefaults, type EpkReleaseCard } from "@/libs/epk";
+import { withEpkDefaults, epkText, type EpkReleaseCard } from "@/libs/epk";
 import { getVideoEmbedUrl } from "@/libs/videoEmbed";
 
 // Public electronic press kit layout for release pages with page_type "epk".
@@ -37,7 +37,8 @@ export default function EpkTemplate({
   const h2: CSSProperties = { fontSize: "1.35rem", fontWeight: 800, margin: "0 0 0.9rem", color: textColor, fontFamily: font };
   const button: CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 18px", borderRadius: 8, fontWeight: 700, textDecoration: "none", fontSize: 15, color: "#fff", background: linksColor, border: 0, cursor: "pointer" };
   const outlineButton: CSSProperties = { ...button, background: "transparent", color: textColor, border: `2px solid ${linksColor}` };
-  const bookingHref = epk.bookingEmail ? `mailto:${epk.bookingEmail}?subject=${encodeURIComponent(`Booking inquiry: ${page.name}`)}` : "";
+  const t = epkText(page.portfolio);
+  const bookingHref = epk.bookingEmail ? `mailto:${epk.bookingEmail}?subject=${encodeURIComponent(`${t.inquirySubject}: ${page.name}`)}` : "";
   const releases: EpkReleaseCard[] = Array.isArray(page.epkReleases) ? page.epkReleases : [];
   const videos = Array.from(new Set([page.video, ...epk.videos].map(getVideoEmbedUrl).filter(Boolean) as string[]));
 
@@ -45,7 +46,7 @@ export default function EpkTemplate({
     setPdfState("working");
     try {
       const { downloadEpkPdf } = await import("@/libs/epkPdf");
-      await downloadEpkPdf({ ...page, links: musicLinks }, `https://www.influanto.com/epk/${page.slug}`, { textColor, linksColor, cardColor, font });
+      await downloadEpkPdf({ ...page, links: musicLinks }, `https://www.influanto.com/${t.path}/${page.slug}`, { textColor, linksColor, cardColor, font });
       setPdfState("idle");
     } catch (e) {
       console.error(e);
@@ -114,7 +115,7 @@ export default function EpkTemplate({
               />
               <div style={{ minWidth: 0 }}>
                 <h1 style={{ fontSize: "clamp(1.6rem, 4vw, 2.3rem)", fontWeight: 900, lineHeight: 1.1, margin: 0, fontFamily: font, color: textColor, overflowWrap: "anywhere" }}>{page.name}</h1>
-                <p style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", opacity: 0.7, margin: "6px 0 0", fontWeight: 700 }}>Electronic Press Kit</p>
+                <p style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", opacity: 0.7, margin: "6px 0 0", fontWeight: 700 }}>{t.name}</p>
               </div>
             </div>
             {epk.bio && <div style={{ whiteSpace: "pre-line", lineHeight: 1.7, fontSize: 16, marginTop: 16 }}>{epk.bio}</div>}
@@ -127,8 +128,8 @@ export default function EpkTemplate({
             )}
             {(bookingHref || epk.pressKitUrl) && (
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
-                {bookingHref && <a href={bookingHref} className="hover-lift" style={button}><FontAwesomeIcon icon={faEnvelope} />Booking</a>}
-                {epk.pressKitUrl && <a href={epk.pressKitUrl} target="_blank" rel="noopener noreferrer" className="hover-lift" style={outlineButton}><FontAwesomeIcon icon={faFileArrowDown} />Press Kit</a>}
+                {bookingHref && <a href={bookingHref} className="hover-lift" style={button}><FontAwesomeIcon icon={faEnvelope} />{t.booking}</a>}
+                {epk.pressKitUrl && <a href={epk.pressKitUrl} target="_blank" rel="noopener noreferrer" className="hover-lift" style={outlineButton}><FontAwesomeIcon icon={faFileArrowDown} />{t.pressKit}</a>}
               </div>
             )}
           </section>
@@ -171,7 +172,7 @@ export default function EpkTemplate({
 
           {epk.venues.length > 0 && (
             <section data-reveal="right" style={{ "--reveal-delay": "80ms" } as CSSProperties}>
-              <h2 style={h2}>Live Performances</h2>
+              <h2 style={h2}>{t.live}</h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 10 }}>
                 {epk.venues.map((v, i) => (
                   <div key={i} className="hover-lift" style={card}>
@@ -184,20 +185,20 @@ export default function EpkTemplate({
           )}
 
           <section data-reveal="right" style={{ ...card, textAlign: "center", "--reveal-delay": "120ms" } as CSSProperties}>
-            <p style={{ margin: "0 0 12px", fontWeight: 800, fontSize: 18 }}>Booking & Inquiries</p>
+            <p style={{ margin: "0 0 12px", fontWeight: 800, fontSize: 18 }}>{t.inquiries}</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {bookingHref && <a href={bookingHref} style={{ ...button, width: "100%", boxSizing: "border-box", overflowWrap: "anywhere" }}><FontAwesomeIcon icon={faEnvelope} />{epk.bookingEmail}</a>}
               <button type="button" onClick={downloadPdf} disabled={pdfState === "working"} style={{ ...button, width: "100%", cursor: pdfState === "working" ? "wait" : "pointer", opacity: pdfState === "working" ? 0.7 : 1 }}>
-                <FontAwesomeIcon icon={faFilePdf} />{pdfState === "working" ? "Building EPK…" : "Download EPK"}
+                <FontAwesomeIcon icon={faFilePdf} />{pdfState === "working" ? t.building : t.download}
               </button>
-              {epk.pressKitUrl && <a href={epk.pressKitUrl} target="_blank" rel="noopener noreferrer" style={{ ...outlineButton, width: "100%", boxSizing: "border-box" }}><FontAwesomeIcon icon={faFileArrowDown} />Press Kit / Rider</a>}
+              {epk.pressKitUrl && <a href={epk.pressKitUrl} target="_blank" rel="noopener noreferrer" style={{ ...outlineButton, width: "100%", boxSizing: "border-box" }}><FontAwesomeIcon icon={faFileArrowDown} />{t.pressKitLong}</a>}
             </div>
-            {pdfState === "error" && <p style={{ fontSize: 13, marginTop: 8, opacity: 0.8 }}>Couldn&apos;t build the EPK — please try again.</p>}
+            {pdfState === "error" && <p style={{ fontSize: 13, marginTop: 8, opacity: 0.8 }}>{t.buildError}</p>}
           </section>
 
           {epk.pressQuotes.length > 0 && (
             <section data-reveal="right" style={{ "--reveal-delay": "160ms" } as CSSProperties}>
-              <h2 style={h2}>Press</h2>
+              <h2 style={h2}>{t.press}</h2>
               <div style={{ display: "grid", gap: 12 }}>
                 {epk.pressQuotes.map((q, i) => (
                   <figure key={i} style={{ ...card, margin: 0 }}>
@@ -219,7 +220,7 @@ export default function EpkTemplate({
       {/* Releases: full width, above the gallery */}
       {releases.length > 0 && (
         <section data-reveal style={{ marginTop: 36 }}>
-          <h2 style={h2}>Releases</h2>
+          <h2 style={h2}>{t.releases}</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 16 }}>
             {releases.map((r, i) => (
               <a
@@ -248,7 +249,7 @@ export default function EpkTemplate({
       {/* Gallery: full width */}
       {epk.gallery.length > 0 && (
         <section data-reveal style={{ marginTop: 36 }}>
-          <h2 style={h2}>Gallery</h2>
+          <h2 style={h2}>{t.gallery}</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 10 }}>
             {epk.gallery.map((src, i) => (
               <button key={src} type="button" onClick={() => setLightbox(i)} data-reveal="zoom" className="hover-zoom" style={{ padding: 0, border: 0, background: "none", cursor: "zoom-in", borderRadius: 10, "--reveal-delay": `${Math.min(i, 8) * 60}ms` } as CSSProperties} aria-label={`Open photo ${i + 1}`}>

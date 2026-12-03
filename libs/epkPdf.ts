@@ -1,4 +1,4 @@
-import { getYouTubeId, withEpkDefaults } from "@/libs/epk";
+import { getYouTubeId, withEpkDefaults, epkText } from "@/libs/epk";
 import { isEmbeddableVideo } from "@/libs/videoEmbed";
 import { sanitizeFilename } from "@/libs/urls";
 
@@ -132,6 +132,7 @@ const bodyFamily = (font: string) =>
 export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfStyle) {
   const { default: jsPDF } = await import("jspdf");
   const epk = withEpkDefaults(page.epk);
+  const t = epkText(page.portfolio);
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -264,7 +265,7 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
     y += 18 - GAP;
   };
 
-  const bookingHref = epk.bookingEmail ? `mailto:${epk.bookingEmail}?subject=${encodeURIComponent(`Booking inquiry: ${page.name}`)}` : "";
+  const bookingHref = epk.bookingEmail ? `mailto:${epk.bookingEmail}?subject=${encodeURIComponent(`${t.inquirySubject}: ${page.name}`)}` : "";
 
   // ── Profile card: round photo, name, bio, genre · location, buttons ──────
   {
@@ -292,9 +293,9 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
     const meta = [epk.genre, epk.location].filter(Boolean).join("  ·  ");
     if (meta) rows.push(space(10), ...textRows(meta, 11, 15, M + PAD, CW - 2 * PAD, "bold", 0.85));
     const pills: Pill[] = [];
-    if (bookingHref) pills.push({ label: "Booking", url: bookingHref });
-    if (epk.pressKitUrl) pills.push({ label: "Press Kit", url: epk.pressKitUrl, outline: true });
-    pills.push({ label: "View online EPK", url: pageUrl, outline: true });
+    if (bookingHref) pills.push({ label: t.booking, url: bookingHref });
+    if (epk.pressKitUrl) pills.push({ label: t.pressKit, url: epk.pressKitUrl, outline: true });
+    pills.push({ label: t.viewOnline, url: pageUrl, outline: true });
     rows.push(space(14), ...pillRows(pills, M + PAD, CW - 2 * PAD));
     flowCard(rows, 18);
     y += 24;
@@ -335,7 +336,7 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
 
   // ── Live performances: small cards ────────────────────────────────────────
   if (epk.venues.length) {
-    heading("Live Performances", 50);
+    heading(t.live, 50);
     grid(epk.venues, 3, () => 44, (v, x, top, w, h) => {
       box(x, top, w, h);
       setText(10.5, "bold");
@@ -348,7 +349,7 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
 
   // ── Press quotes ──────────────────────────────────────────────────────────
   if (epk.pressQuotes.length) {
-    heading("Press");
+    heading(t.press);
     epk.pressQuotes.forEach((q) => {
       const rows: Row[] = [{
         h: 18,
@@ -374,7 +375,7 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
   // ── Listen: streaming / custom links as buttons ──────────────────────────
   const music = (page.links || []).filter((l: any) => l?.url);
   if (music.length) {
-    heading("Listen", 40);
+    heading(t.listen, 40);
     for (const row of pillRows(music.map((l: any) => ({ label: l.name || "Listen", url: l.url })), M, CW)) {
       ensure(row.h);
       row.draw(y);
@@ -385,7 +386,7 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
 
   // ── Releases: cover art grid with titles ──────────────────────────────────
   if (releases.length) {
-    heading("Releases", 160);
+    heading(t.releases, 160);
     grid(releases.map((r, i) => ({ r, img: releaseImgs[i] })), 4, (w) => w + 34, ({ r, img }, x, top, w) => {
       const href = r.internal ? `https://www.influanto.com${r.url}` : r.url;
       const data = img ? coverJpeg(img, w, w) : null;
@@ -401,7 +402,7 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
   // ── Gallery ───────────────────────────────────────────────────────────────
   const gallery = galleryImgs.map((img) => (img ? coverJpeg(img, 176, 176, 2.5) : null)).filter(Boolean) as string[];
   if (gallery.length) {
-    heading("Gallery", 180);
+    heading(t.gallery, 180);
     grid(gallery, 3, (w) => w, (data, x, top, w) => photoAt(data, x, top, w, w, R));
     y += 6;
   }
@@ -410,9 +411,9 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
   {
     const pills: Pill[] = [];
     if (bookingHref) pills.push({ label: epk.bookingEmail, url: bookingHref });
-    if (epk.pressKitUrl) pills.push({ label: "Press Kit / Rider", url: epk.pressKitUrl, outline: true });
-    pills.push({ label: "View online EPK", url: pageUrl, outline: true });
-    const title = textImage("Booking & Inquiries", style.font, 15, 800, text, CW - 2 * PAD);
+    if (epk.pressKitUrl) pills.push({ label: t.pressKitLong, url: epk.pressKitUrl, outline: true });
+    pills.push({ label: t.viewOnline, url: pageUrl, outline: true });
+    const title = textImage(t.inquiries, style.font, 15, 800, text, CW - 2 * PAD);
     flowCard([
       { h: title.h + 12, draw: (top) => doc.addImage(title.data, "PNG", M + (CW - title.w) / 2, top, title.w, title.h) },
       ...pillRows(pills, M + PAD, CW - 2 * PAD, true),
@@ -424,10 +425,10 @@ export async function downloadEpkPdf(page: any, pageUrl: string, style: EpkPdfSt
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     setText(8);
-    say(`${page.name} — Electronic Press Kit`, M, H - 30, { alpha: 0.6 });
+    say(`${page.name} — ${t.name}`, M, H - 30, { alpha: 0.6 });
     say("Made with influanto.com", W / 2, H - 30, { alpha: 0.6, align: "center" });
     say(`${i} / ${pages}`, W - M, H - 30, { alpha: 0.6, align: "right" });
   }
 
-  doc.save(`${sanitizeFilename(page.name || "") || "artist"}_EPK.pdf`);
+  doc.save(`${sanitizeFilename(page.name || "") || "page"}_${t.fileSuffix}.pdf`);
 }

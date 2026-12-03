@@ -77,3 +77,25 @@ export function getYouTubeId(link: string): string | null {
   const m = String(link || "").match(/(?:youtube\.com\/(?:[^/\n\s]+\/\S+\/|(?:v|e(?:mbed)?|shorts)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
   return m ? m[1] : null;
 }
+
+// Wording for the EPK, or for a Portfolio: the same page for accounts whose
+// roles aren't music related (see usesSplitSheets in libs/categories).
+export function epkText(portfolio?: boolean) {
+  return portfolio
+    ? {
+        name: "Portfolio", short: "Portfolio", plural: "portfolios", path: "portfolio",
+        booking: "Contact", inquirySubject: "Inquiry", inquiries: "Contact & Inquiries",
+        pressKit: "Resume / Rates", pressKitLong: "Resume / Rate Card",
+        live: "Events & Exhibitions", press: "Testimonials", releases: "Projects", gallery: "Work", listen: "Links",
+        download: "Download Portfolio", building: "Building portfolio…", buildError: "Couldn't build the portfolio — please try again.",
+        viewOnline: "View online portfolio", fileSuffix: "Portfolio",
+      }
+    : {
+        name: "Electronic Press Kit", short: "EPK", plural: "EPKs", path: "epk",
+        booking: "Booking", inquirySubject: "Booking inquiry", inquiries: "Booking & Inquiries",
+        pressKit: "Press Kit", pressKitLong: "Press Kit / Rider",
+        live: "Live Performances", press: "Press", releases: "Releases", gallery: "Gallery", listen: "Listen",
+        download: "Download EPK", building: "Building EPK…", buildError: "Couldn't build the EPK — please try again.",
+        viewOnline: "View online EPK", fileSuffix: "EPK",
+      };
+}

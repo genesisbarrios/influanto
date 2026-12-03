@@ -26,19 +26,53 @@ function MoveButtons({ index, count, onMove }: { index: number; count: number; o
 }
 const addBtn = "text-xs text-blue-600 hover:text-blue-800 font-medium px-2 py-0.5 rounded border border-blue-400 hover:border-blue-600 transition-colors";
 
+const EPK_COPY = {
+  details: "Press Kit Details", detailsHint: "Everything a booker, promoter, or journalist needs on one page.",
+  genre: "Genre", genrePh: "e.g. Latin House, Alt R&B",
+  email: "Booking email", emailPh: "booking@yourname.com",
+  pressKit: "Press kit / tech rider download",
+  bioPh: "Tell your story: where you're from, your sound, notable releases, and what's next.",
+  highlightsHint: "Streams, playlists, press, awards, support slots — one per line.", highlightPh: "e.g. 1M+ streams on Spotify",
+  videos: "More videos & playlists", videosHint: "YouTube or Vimeo links to live sets, music videos, or interviews.",
+  live: "Live performances", liveHint: "Venues, festivals, and events you've performed at.", venuePh: "Venue", addVenue: "+ Add venue",
+  releases: "Releases", releasesHint: "Pick your Influanto release pages to show their cover and title (they link to the release page), or add a custom release.",
+  releasesEmpty: "No release pages yet — create one in the Releases tab, or add a custom release below.",
+  releaseLinkPh: "Link (Spotify, Bandcamp…)", addRelease: "+ Add custom release",
+  gallery: "Photo gallery", galleryHint: "Press photos and live shots", addPhoto: "Add a gallery photo",
+  press: "Press quotes", pressHint: "What blogs, DJs, or other artists have said about you.", sourcePh: "Source (e.g. Lyrical Lemonade)", addQuote: "+ Add quote",
+};
+const PORTFOLIO_COPY: typeof EPK_COPY = {
+  details: "Portfolio Details", detailsHint: "Everything a client or collaborator needs to see your work and hire you, on one page.",
+  genre: "Specialty", genrePh: "e.g. Wedding photography, Brand design",
+  email: "Contact email", emailPh: "hello@yourname.com",
+  pressKit: "Resume / rate card download",
+  bioPh: "Tell your story: what you do, who you've worked with, and what you're looking for next.",
+  highlightsHint: "Clients, awards, features, milestones — one per line.", highlightPh: "e.g. Featured in Vogue",
+  videos: "More videos & playlists", videosHint: "YouTube or Vimeo links to reels, work samples, or interviews.",
+  live: "Events & exhibitions", liveHint: "Events, exhibitions, shows, or talks you've been part of.", venuePh: "Event", addVenue: "+ Add event",
+  releases: "Projects", releasesHint: "Pick your Influanto pages to show their cover and title, or add a custom project with its own link.",
+  releasesEmpty: "No pages to pick yet — add a custom project below.",
+  releaseLinkPh: "Link (website, Behance, Instagram…)", addRelease: "+ Add project",
+  gallery: "Work samples", galleryHint: "Photos of your work", addPhoto: "Add a work sample",
+  press: "Testimonials", pressHint: "What clients and collaborators have said about you.", sourcePh: "Name (e.g. Jane Doe, Acme Co.)", addQuote: "+ Add testimonial",
+};
+
 export default function EpkEditor({
   value,
   onChange,
   galleryImages,
   userId,
   font,
+  portfolio,
 }: {
   value: Partial<Epk> | undefined;
   onChange: (epk: Epk) => void;
   galleryImages: string[];
   userId?: string;
   font?: string;
+  portfolio?: boolean; // non-music account: same editor, worded as a Portfolio
 }) {
+  const E = portfolio ? PORTFOLIO_COPY : EPK_COPY;
   const epk = withEpkDefaults(value);
   const set = (patch: Partial<Epk>) => onChange({ ...epk, ...patch });
   // Which image the picker is filling: the gallery, or a custom release's cover (by index)
@@ -83,26 +117,26 @@ export default function EpkEditor({
   return (
     <div className="mt-6 p-4 bg-white rounded-lg border border-gray-200 space-y-6" style={{ fontFamily: font || "inherit" }}>
       <div>
-        <h4 className="text-lg font-bold">Press Kit Details</h4>
-        <p className="text-sm text-gray-500">Everything a booker, promoter, or journalist needs on one page.</p>
+        <h4 className="text-lg font-bold">{E.details}</h4>
+        <p className="text-sm text-gray-500">{E.detailsHint}</p>
       </div>
 
       {/* Basics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className={label}>Genre</label>
-          <input className="input w-full" placeholder="e.g. Latin House, Alt R&B" value={epk.genre} onChange={(e) => set({ genre: e.target.value })} />
+          <label className={label}>{E.genre}</label>
+          <input className="input w-full" placeholder={E.genrePh} value={epk.genre} onChange={(e) => set({ genre: e.target.value })} />
         </div>
         <div>
           <label className={label}>Based in</label>
           <input className="input w-full" placeholder="e.g. Miami, FL" value={epk.location} onChange={(e) => set({ location: e.target.value })} />
         </div>
         <div>
-          <label className={label}>Booking email</label>
-          <input className="input w-full" type="email" placeholder="booking@yourname.com" value={epk.bookingEmail} onChange={(e) => set({ bookingEmail: e.target.value })} />
+          <label className={label}>{E.email}</label>
+          <input className="input w-full" type="email" placeholder={E.emailPh} value={epk.bookingEmail} onChange={(e) => set({ bookingEmail: e.target.value })} />
         </div>
         <div>
-          <label className={label}>Press kit / tech rider download</label>
+          <label className={label}>{E.pressKit}</label>
           <input className="input w-full" placeholder="Link to a PDF, Google Drive, or Dropbox file" value={epk.pressKitUrl} onChange={(e) => set({ pressKitUrl: e.target.value })} />
         </div>
       </div>
@@ -113,7 +147,7 @@ export default function EpkEditor({
         <textarea
           className="input w-full"
           style={{ minHeight: 160, paddingTop: 8, lineHeight: 1.5 }}
-          placeholder="Tell your story: where you're from, your sound, notable releases, and what's next."
+          placeholder={E.bioPh}
           maxLength={EPK_LIMITS.bio}
           value={epk.bio}
           onChange={(e) => set({ bio: e.target.value })}
@@ -124,11 +158,11 @@ export default function EpkEditor({
       {/* Highlights */}
       <div>
         <label className={label}>Highlights</label>
-        <p className="text-xs text-gray-500 mb-2">Streams, playlists, press, awards, support slots — one per line.</p>
+        <p className="text-xs text-gray-500 mb-2">{E.highlightsHint}</p>
         <div className="space-y-2">
           {epk.highlights.map((h, i) => (
             <div key={i} className="flex gap-2 items-center">
-              <input className="input w-full" placeholder="e.g. 1M+ streams on Spotify" value={h} onChange={(e) => setAt("highlights", i, e.target.value)} />
+              <input className="input w-full" placeholder={E.highlightPh} value={h} onChange={(e) => setAt("highlights", i, e.target.value)} />
               <MoveButtons index={i} count={epk.highlights.length} onMove={moveIn("highlights")} />
               <button type="button" className="btn btn-sm btn-alert" onClick={() => removeAt("highlights", i)} aria-label="Remove highlight"><FontAwesomeIcon icon={faTrash} /></button>
             </div>
@@ -141,8 +175,8 @@ export default function EpkEditor({
 
       {/* Videos */}
       <div>
-        <label className={label}>More videos & playlists</label>
-        <p className="text-xs text-gray-500 mb-2">YouTube or Vimeo links to live sets, music videos, or interviews. Playlist links embed the whole playlist. Your featured video above shows first.</p>
+        <label className={label}>{E.videos}</label>
+        <p className="text-xs text-gray-500 mb-2">{E.videosHint} Playlist links embed the whole playlist. Your featured video above shows first.</p>
         <div className="space-y-2">
           {epk.videos.map((v, i) => (
             <div key={i}>
@@ -162,12 +196,12 @@ export default function EpkEditor({
 
       {/* Venues */}
       <div>
-        <label className={label}>Live performances</label>
-        <p className="text-xs text-gray-500 mb-2">Venues, festivals, and events you've performed at.</p>
+        <label className={label}>{E.live}</label>
+        <p className="text-xs text-gray-500 mb-2">{E.liveHint}</p>
         <div className="space-y-2">
           {epk.venues.map((v, i) => (
             <div key={i} className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_auto_auto] gap-1.5 sm:gap-2 items-center">
-              <input className="input input-sm sm:input-md w-full min-w-0 px-2 sm:px-4 text-sm" placeholder="Venue" aria-label="Venue or festival" value={v.name} onChange={(e) => set({ venues: epk.venues.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)) })} />
+              <input className="input input-sm sm:input-md w-full min-w-0 px-2 sm:px-4 text-sm" placeholder={E.venuePh} aria-label={E.venuePh} value={v.name} onChange={(e) => set({ venues: epk.venues.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)) })} />
               <input className="input input-sm sm:input-md w-full min-w-0 px-2 sm:px-4 text-sm" placeholder="City" aria-label="City" value={v.city} onChange={(e) => set({ venues: epk.venues.map((x, idx) => (idx === i ? { ...x, city: e.target.value } : x)) })} />
               <input className="input input-sm sm:input-md w-full min-w-0 px-2 sm:px-4 text-sm" placeholder="Year" aria-label="Year or date" value={v.date} onChange={(e) => set({ venues: epk.venues.map((x, idx) => (idx === i ? { ...x, date: e.target.value } : x)) })} />
               <MoveButtons index={i} count={epk.venues.length} onMove={moveIn("venues")} />
@@ -176,14 +210,14 @@ export default function EpkEditor({
           ))}
         </div>
         {epk.venues.length < EPK_LIMITS.venues && (
-          <button type="button" className={`${addBtn} mt-2`} onClick={() => set({ venues: [...epk.venues, { name: "", city: "", date: "" }] })}>+ Add venue</button>
+          <button type="button" className={`${addBtn} mt-2`} onClick={() => set({ venues: [...epk.venues, { name: "", city: "", date: "" }] })}>{E.addVenue}</button>
         )}
       </div>
 
       {/* Releases */}
       <div>
-        <label className={label}>Releases</label>
-        <p className="text-xs text-gray-500 mb-2">Pick your Influanto release pages to show their cover and title (they link to the release page), or add a custom release.</p>
+        <label className={label}>{E.releases}</label>
+        <p className="text-xs text-gray-500 mb-2">{E.releasesHint}</p>
         {myReleases.length > 0 ? (
           <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 mb-3">
             {myReleases.map((p) => {
@@ -206,7 +240,7 @@ export default function EpkEditor({
             })}
           </div>
         ) : (
-          <p className="text-xs text-gray-400 mb-3">No release pages yet — create one in the Releases tab, or add a custom release below.</p>
+          <p className="text-xs text-gray-400 mb-3">{E.releasesEmpty}</p>
         )}
         <div className="space-y-2">
           {customReleases.map(({ r, i }) => (
@@ -216,20 +250,20 @@ export default function EpkEditor({
                 {r.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.image} alt="" className="w-full h-full object-cover" /> : <FontAwesomeIcon icon={faImage} />}
               </button>
               <input className="input input-sm sm:input-md w-full min-w-0" placeholder="Title" value={r.title} onChange={(e) => setCustom(i, { title: e.target.value })} />
-              <input className="input input-sm sm:input-md w-full min-w-0" placeholder="Link (Spotify, Bandcamp…)" value={r.url} onChange={(e) => setCustom(i, { url: e.target.value })} />
+              <input className="input input-sm sm:input-md w-full min-w-0" placeholder={E.releaseLinkPh} value={r.url} onChange={(e) => setCustom(i, { url: e.target.value })} />
               <button type="button" className="btn btn-xs sm:btn-sm btn-alert" onClick={() => removeAt("releases", i)} aria-label="Remove release"><FontAwesomeIcon icon={faTrash} /></button>
             </div>
           ))}
         </div>
         {epk.releases.length < EPK_LIMITS.releases && (
-          <button type="button" className={`${addBtn} mt-2`} onClick={() => set({ releases: [...epk.releases, { kind: "custom", title: "", image: "", url: "" }] })}>+ Add custom release</button>
+          <button type="button" className={`${addBtn} mt-2`} onClick={() => set({ releases: [...epk.releases, { kind: "custom", title: "", image: "", url: "" }] })}>{E.addRelease}</button>
         )}
       </div>
 
       {/* Gallery */}
       <div>
-        <label className={label}>Photo gallery</label>
-        <p className="text-xs text-gray-500 mb-2">Press photos and live shots — up to {EPK_LIMITS.gallery}.</p>
+        <label className={label}>{E.gallery}</label>
+        <p className="text-xs text-gray-500 mb-2">{E.galleryHint} — up to {EPK_LIMITS.gallery}.</p>
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
           {epk.gallery.map((src, i) => (
             <div key={src} className="relative group">
@@ -257,14 +291,14 @@ export default function EpkEditor({
 
       {/* Press quotes */}
       <div>
-        <label className={label}>Press quotes</label>
-        <p className="text-xs text-gray-500 mb-2">What blogs, DJs, or other artists have said about you.</p>
+        <label className={label}>{E.press}</label>
+        <p className="text-xs text-gray-500 mb-2">{E.pressHint}</p>
         <div className="space-y-3">
           {epk.pressQuotes.map((q, i) => (
             <div key={i} className="p-3 bg-gray-50 rounded-md space-y-2">
               <textarea className="input w-full" style={{ minHeight: 70, paddingTop: 8 }} placeholder="The quote" value={q.quote} onChange={(e) => set({ pressQuotes: epk.pressQuotes.map((x, idx) => (idx === i ? { ...x, quote: e.target.value } : x)) })} />
               <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
-                <input className="input w-full" placeholder="Source (e.g. Lyrical Lemonade)" value={q.source} onChange={(e) => set({ pressQuotes: epk.pressQuotes.map((x, idx) => (idx === i ? { ...x, source: e.target.value } : x)) })} />
+                <input className="input w-full" placeholder={E.sourcePh} value={q.source} onChange={(e) => set({ pressQuotes: epk.pressQuotes.map((x, idx) => (idx === i ? { ...x, source: e.target.value } : x)) })} />
                 <input className="input w-full" placeholder="Link to article (optional)" value={q.url} onChange={(e) => set({ pressQuotes: epk.pressQuotes.map((x, idx) => (idx === i ? { ...x, url: e.target.value } : x)) })} />
                 <button type="button" className="btn btn-sm btn-alert" onClick={() => removeAt("pressQuotes", i)} aria-label="Remove quote"><FontAwesomeIcon icon={faTrash} /></button>
               </div>
@@ -272,13 +306,13 @@ export default function EpkEditor({
           ))}
         </div>
         {epk.pressQuotes.length < EPK_LIMITS.pressQuotes && (
-          <button type="button" className={`${addBtn} mt-2`} onClick={() => set({ pressQuotes: [...epk.pressQuotes, { quote: "", source: "", url: "" }] })}>+ Add quote</button>
+          <button type="button" className={`${addBtn} mt-2`} onClick={() => set({ pressQuotes: [...epk.pressQuotes, { quote: "", source: "", url: "" }] })}>{E.addQuote}</button>
         )}
       </div>
 
       {picker !== null && (
         <ImagePicker
-          title={picker === "gallery" ? "Add a gallery photo" : "Choose a cover image"}
+          title={picker === "gallery" ? E.addPhoto : "Choose a cover image"}
           images={galleryImages}
           uploadPreset="ReleasePageImages"
           uploadOptions={{ publicId: `user_${userId}_${picker === "gallery" ? "epkGallery" : "epkRelease"}_${Date.now()}` }}

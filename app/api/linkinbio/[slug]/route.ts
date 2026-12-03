@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import supabase, { mapPublicUser, mapLinkInBio } from "@/libs/supabase";
+import { usesSplitSheets } from "@/libs/categories";
 import { isNewsletterFull } from "@/libs/newsletter-limit";
 
 // Always serve fresh data — never cache this public lookup.
@@ -33,6 +34,8 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
 
     // EPK link: their chosen Influanto EPK (by id, so slug changes don't break it) or a custom URL
     let epkUrl = "";
+    // non-music accounts: the EPK is called a Portfolio
+    const portfolio = !usesSplitSheets(user.category);
     const epk = user.epk_link;
     if (epk?.enabled) {
       if (epk.pageId) {
@@ -43,14 +46,14 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
           .eq("user_id", user.id)
           .eq("page_type", "epk")
           .maybeSingle();
-        if (page?.slug) epkUrl = `/epk/${encodeURIComponent(page.slug)}`;
+        if (page?.slug) epkUrl = `/${portfolio ? "portfolio" : "epk"}/${encodeURIComponent(page.slug)}`;
       } else if (epk.url) {
         epkUrl = epk.url;
       }
     }
 
     return NextResponse.json(
-      { data: { user: { ...mapPublicUser(user), newsletterFull, epkUrl }, linkInBio: linkInBio ? mapLinkInBio(linkInBio) : null } },
+      { data: { user: { ...mapPublicUser(user), newsletterFull, epkUrl, epkLabel: portfolio ? "Portfolio" : "EPK" }, linkInBio: linkInBio ? mapLinkInBio(linkInBio) : null } },
       { status: 200 }
     );
   } catch (e) {

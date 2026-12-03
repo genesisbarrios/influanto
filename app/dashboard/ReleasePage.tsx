@@ -11,7 +11,7 @@ import ImagePicker from "@/components/ImagePicker";
 import CustomMerchLinksEditor from "@/components/CustomMerchLinksEditor";
 import EpkEditor from "@/components/EpkEditor";
 import FontSelect from "@/components/FontSelect";
-import { EPK_PAGE_LIMITS } from "@/libs/epk";
+import { EPK_PAGE_LIMITS, epkText } from "@/libs/epk";
 import { getVideoEmbedUrl, isEmbeddableVideo } from "@/libs/videoEmbed";
 import { fetchAllPrintifyProducts } from "@/libs/printify-products";
 import * as HeroPatterns from 'hero-patterns';
@@ -72,7 +72,9 @@ function HeroPatternPicker({ page, setPage }: { page: any; setPage: (p: any) => 
 
 // mode "epk" powers the separate EPK dashboard tab: same editor and storage
 // (release_pages rows with page_type "epk"), filtered to that type.
-const ReleasePages = ({ mode = "release" }: { mode?: "release" | "epk" }) => {
+// portfolio: non-music accounts, where the EPK is called a Portfolio.
+const ReleasePages = ({ mode = "release", portfolio = false }: { mode?: "release" | "epk"; portfolio?: boolean }) => {
+  const T = epkText(portfolio);
   const { data, status } = useSession();
   const [releasePages, setReleasePages] = useState<any[]>([]);
   const [alert, setAlert] = useState("");
@@ -325,7 +327,7 @@ const ReleasePages = ({ mode = "release" }: { mode?: "release" | "epk" }) => {
 
   const handleShare = async (page: any) => {
     const pageId = page.id || page._id;
-    const url = `${window.location.origin}/${page.pageType === "epk" ? "epk" : "release"}/${page.slug}`;
+    const url = `${window.location.origin}/${page.pageType === "epk" ? T.path : "release"}/${page.slug}`;
     if (typeof navigator !== "undefined" && (navigator as any).share) {
       try {
         await (navigator as any).share({ title: page.name, url });
@@ -718,9 +720,9 @@ const removeCustomLink = (index: number) => {
       
       // Check if we're creating a new page and already have the maximum allowed
       if (!editingPage?._id && releasePages.length >= maxPages) {
-        if (!userData?.hasAccess) { openUpgrade(mode === "epk" ? "epks" : "release_pages", `You've used all ${maxPages} free ${mode === "epk" ? "EPKs" : "release pages"}. Pro gives you up to ${mode === "epk" ? EPK_PAGE_LIMITS.pro : 50}.`); return; }
+        if (!userData?.hasAccess) { openUpgrade(mode === "epk" ? "epks" : "release_pages", `You've used all ${maxPages} free ${mode === "epk" ? T.plural : "release pages"}. Pro gives you up to ${mode === "epk" ? EPK_PAGE_LIMITS.pro : 50}.`); return; }
         const userType = userData?.hasAccess ? "premium" : "free";
-        setAlert(`You can only create up to ${maxPages} ${mode === "epk" ? "EPKs" : "release pages"} on the ${userType} plan.`);
+        setAlert(`You can only create up to ${maxPages} ${mode === "epk" ? T.plural : "release pages"} on the ${userType} plan.`);
         return;
       }
 
@@ -903,12 +905,12 @@ const removeCustomLink = (index: number) => {
     <>
       <div className="p-4 bg-white shadow rounded-md text-black" style={{ fontFamily: font || 'inherit' }}>
         <div className="w-full flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-bold" style={{ fontFamily: font || 'inherit' }}>{isEpk ? "Electronic Press Kit (EPK)" : "Release Pages"}</h2>
+          <h2 className="text-2xl font-bold" style={{ fontFamily: font || 'inherit' }}>{isEpk ? (portfolio ? "Portfolio" : "Electronic Press Kit (EPK)") : "Release Pages"}</h2>
           {Array.isArray(releasePages) && (releasePages.length < getMaxPages() || !userData?.hasAccess) && !createPage && (
             <button
               className="btn btn-primary btn-xs sm:btn-sm"
               onClick={() => (releasePages.length >= getMaxPages()
-                ? openUpgrade(isEpk ? "epks" : "release_pages", `You've used all ${getMaxPages()} free ${isEpk ? "EPKs" : "release pages"}. Pro gives you up to ${isEpk ? EPK_PAGE_LIMITS.pro : 50}.`)
+                ? openUpgrade(isEpk ? "epks" : "release_pages", `You've used all ${getMaxPages()} free ${isEpk ? T.plural : "release pages"}. Pro gives you up to ${isEpk ? EPK_PAGE_LIMITS.pro : 50}.`)
                 : handleCreate())}
               style={{ fontFamily: font || 'inherit' }}
             >
@@ -923,7 +925,7 @@ const removeCustomLink = (index: number) => {
           </p>
         )}
         <div className="mb-4 text-sm text-gray-600" style={{ fontFamily: font || 'inherit' }}>
-          {releasePages.length} of {getMaxPages()} {isEpk ? "EPKs" : "pages"} used
+          {releasePages.length} of {getMaxPages()} {isEpk ? T.plural : "pages"} used
           {!userData?.hasAccess && (
             <span className="ml-2 text-blue-600">
               (Upgrade to Premium for up to {isEpk ? `${EPK_PAGE_LIMITS.pro} EPKs` : "50 pages"})
@@ -935,7 +937,7 @@ const removeCustomLink = (index: number) => {
           <div className="p-4 bg-gray-100 rounded-md" style={{
               fontFamily: font || 'inherit'  // Apply font to entire create form
             }}> 
-            <h3 className="text-xl font-bold mb-4" style={{ fontFamily: font || 'inherit' }}>{isEpk ? "Create EPK" : "Create Release Page"}</h3>
+            <h3 className="text-xl font-bold mb-4" style={{ fontFamily: font || 'inherit' }}>{isEpk ? `Create ${T.short}` : "Create Release Page"}</h3>
             <div className="md:flex md:gap-6">
               {/* Left: Name, Image, Description, Video */}
               <div className="md:w-1/2">
@@ -1107,6 +1109,7 @@ const removeCustomLink = (index: number) => {
               <EpkEditor
                 value={editingPage?.epk}
                 onChange={(epk) => setEditingPage((prev: any) => ({ ...prev, epk }))}
+                portfolio={portfolio}
                 galleryImages={galleryImages}
                 userId={data?.user?.id}
                 font={font}
@@ -1263,7 +1266,7 @@ const removeCustomLink = (index: number) => {
                   >
                     <div className="absolute inset-0 bg-black bg-opacity-50 flex flex-col justify-center items-center text-white">
                       {page.pageType === "epk" && (
-                        <span className="text-[10px] font-bold uppercase tracking-widest bg-blue-600 text-white rounded-full px-2 py-0.5 mb-1">EPK</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest bg-blue-600 text-white rounded-full px-2 py-0.5 mb-1">{T.short}</span>
                       )}
                       <h3 className="text-lg font-bold" style={{ fontFamily: page.font || 'inherit' }}>{page.name}</h3>
                       {page.pageType !== "epk" && (
@@ -1279,7 +1282,7 @@ const removeCustomLink = (index: number) => {
                         </button>
                         <button
                           className="btn btn-secondary btn-xs sm:btn-sm"
-                          onClick={() => window.open(`/${page.pageType === "epk" ? "epk" : "release"}/${page.slug}`, "_blank", "noopener,noreferrer")}
+                          onClick={() => window.open(`/${page.pageType === "epk" ? T.path : "release"}/${page.slug}`, "_blank", "noopener,noreferrer")}
                           style={{ fontFamily: page.font || 'inherit' }}
                         >
                           Visit
@@ -1321,7 +1324,7 @@ const removeCustomLink = (index: number) => {
           </div>
         ) : (
           <div className="p-4 bg-gray-100 rounded-md" style={{ fontFamily: font || 'inherit' }}>
-            <h3 className="text-xl font-bold mb-4" style={{ fontFamily: font || 'inherit' }}>{isEpk ? "Edit EPK" : "Edit Release Page"}</h3>
+            <h3 className="text-xl font-bold mb-4" style={{ fontFamily: font || 'inherit' }}>{isEpk ? `Edit ${T.short}` : "Edit Release Page"}</h3>
             <div className="md:flex md:gap-6">
               {/* Left: Name, Description, Image, Video */}
               <div className="md:w-1/2">
@@ -1491,6 +1494,7 @@ const removeCustomLink = (index: number) => {
               <EpkEditor
                 value={editingPage?.epk}
                 onChange={(epk) => setEditingPage((prev: any) => ({ ...prev, epk }))}
+                portfolio={portfolio}
                 galleryImages={galleryImages}
                 userId={data?.user?.id}
                 font={font}
