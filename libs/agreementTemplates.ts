@@ -49,11 +49,18 @@ const EXCLUSIVE = "Exclusive License";
 const NON_EXCLUSIVE = "Non-Exclusive Beat License";
 const NON_EXCLUSIVE_UNLIMITED = "Non-Exclusive Unlimited Streams";
 
+// Producer Agreement: the Artist loses the rights if the Master(s) aren't released in time.
+const releaseDeadline = (v: Record<string, string>) => {
+  const y = (v.releaseYears || "").trim();
+  const years = y ? `${y} ${y === "1" ? "year" : "years"}` : `${BLANK} years`;
+  return `Release Deadline. If the Artist does not commercially release the Master(s) within ${years} of the Effective Date, the rights granted to the Artist in the instrumental under this Agreement end automatically and revert to the Producer. After that, the Artist may not release, distribute or otherwise exploit any recording that uses the instrumental without a new written agreement with the Producer, and the Producer may license or sell the instrumental to others. The Fee is not refunded if the rights revert.`;
+};
+
 // Producer Agreement section 6: what the Artist gets, by license type.
 const licenseSection = (v: Record<string, string>): Section => {
   const license = v.license || EXCLUSIVE;
   if (license === EXCLUSIVE) {
-    return { heading: "6. Exclusive License and Ownership", body: [`This is an exclusive license. Upon full payment of the Fee, the Artist will own the sound recording copyright in the Master(s), subject to the Producer's royalty and publishing rights in this Agreement. The Producer keeps ownership of any pre-existing sounds, presets, drum kits and production elements, and may not license or sell the same instrumental to anyone else once the Fee is paid. Any earlier non-exclusive licenses of the instrumental to others remain in effect.`] };
+    return { heading: "6. Exclusive License and Ownership", body: [`This is an exclusive license. Upon full payment of the Fee, the Artist will own the sound recording copyright in the Master(s), subject to the Producer's royalty and publishing rights in this Agreement. The Producer keeps ownership of any pre-existing sounds, presets, drum kits and production elements, and may not license or sell the same instrumental to anyone else once the Fee is paid. Any earlier non-exclusive licenses of the instrumental to others remain in effect.`, releaseDeadline(v)] };
   }
   const cap = (v.streamCap || "").trim();
   const capNum = cap && !isNaN(Number(cap)) ? Number(cap).toLocaleString("en-US") : cap;
@@ -62,7 +69,7 @@ const licenseSection = (v: Record<string, string>): Section => {
     : `up to a total of ${capNum || BLANK} streams of the Master(s), combined across all platforms (the "Stream Cap"). Once the Master(s) reach the Stream Cap, the Artist must get a new license or an upgrade from the Producer before continuing to distribute them`;
   return {
     heading: "6. Non-Exclusive License and Ownership",
-    body: [`This is a non-exclusive license. Upon full payment of the Fee, the Producer grants the Artist the right to use the instrumental in the Master(s) and to release, distribute, stream and perform the Master(s) commercially, ${limit}. The Producer keeps ownership of the instrumental and may license or sell it to others. The Artist owns the recording of the Artist's own performance in the Master(s), but may not register the instrumental alone for Content ID or claim it as the Artist's own. If the Producer later sells exclusive rights to the instrumental, this license stays in effect on its terms.`],
+    body: [`This is a non-exclusive license. Upon full payment of the Fee, the Producer grants the Artist the right to use the instrumental in the Master(s) and to release, distribute, stream and perform the Master(s) commercially, ${limit}. The Producer keeps ownership of the instrumental and may license or sell it to others. The Artist owns the recording of the Artist's own performance in the Master(s), but may not register the instrumental alone for Content ID or claim it as the Artist's own. If the Producer later sells exclusive rights to the instrumental, this license stays in effect on its terms.`, releaseDeadline(v)],
   };
 };
 
@@ -78,6 +85,7 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
       { key: "songs", label: "Song title(s)", placeholder: "Song title" },
       { key: "license", label: "License", type: "select", options: [EXCLUSIVE, NON_EXCLUSIVE, NON_EXCLUSIVE_UNLIMITED], default: EXCLUSIVE },
       { key: "streamCap", label: "Stream cap (total streams allowed)", type: "number", placeholder: "100000", showIf: { key: "license", values: [NON_EXCLUSIVE] } },
+      { key: "releaseYears", label: "Release deadline (years to release before rights are lost)", type: "number", placeholder: "2", default: "2" },
       { key: "fee", label: "Producer fee (USD)", type: "number", placeholder: "500" },
       { key: "points", label: "Producer royalty (% of master royalties)", type: "number", placeholder: "3" },
       { key: "publishing", label: "Producer share of publishing (%)", type: "number", placeholder: "50" },
