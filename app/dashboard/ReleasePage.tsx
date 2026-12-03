@@ -903,7 +903,7 @@ const removeCustomLink = (index: number) => {
 
   return (
     <>
-      <div className="p-4 bg-white shadow rounded-md text-black" style={{ fontFamily: font || 'inherit' }}>
+      <div className="dash-page p-4 bg-white shadow rounded-md text-black" style={{ fontFamily: font || 'inherit' }}>
         <div className="w-full flex justify-between items-center mb-4">
           <h2 className="text-2xl font-bold" style={{ fontFamily: font || 'inherit' }}>{isEpk ? (portfolio ? "Portfolio" : "Electronic Press Kit (EPK)") : "Release Pages"}</h2>
           {Array.isArray(releasePages) && (releasePages.length < getMaxPages() || !userData?.hasAccess) && !createPage && (

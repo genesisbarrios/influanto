@@ -419,7 +419,7 @@ export default function SplitSheets() {
 
   if (view === "contacts") {
     return (
-      <div className="p-4 bg-white shadow rounded-md text-black [&_input]:text-white [&_select]:text-white">
+      <div className="dash-page p-4 bg-white shadow rounded-md text-black [&_input]:text-white [&_select]:text-white">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <h2 className="text-xl font-bold">Collaborator Contacts</h2>
           <div className="flex gap-2">
@@ -522,7 +522,7 @@ export default function SplitSheets() {
     const publishing = (sheet.publishing ?? []) as Publishing[];
 
     return (
-      <div className="p-4 bg-white shadow rounded-md text-black [&_input]:text-white [&_select]:text-white">
+      <div className="dash-page p-4 bg-white shadow rounded-md text-black [&_input]:text-white [&_select]:text-white">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold">{(sheet as any).id ? "Edit Split Sheet" : "New Split Sheet"}</h2>
           <button className="btn btn-sm" onClick={() => { setView("list"); setEditingSheet(null); setAlert(""); }}>← Back</button>
@@ -681,7 +681,7 @@ export default function SplitSheets() {
   };
 
   return (
-    <div className="p-4 bg-white shadow rounded-md text-black">
+    <div className="dash-page p-4 bg-white shadow rounded-md text-black">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h2 className="text-xl font-bold">Split Sheets</h2>
         <div className="flex gap-2 ml-auto">

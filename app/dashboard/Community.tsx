@@ -132,7 +132,7 @@ const Community = () => {
     return <div>Loading...</div>;
   } else {
     return (
-      <div className="p-4 bg-white shadow rounded-md text-black">
+      <div className="dash-page p-4 bg-white shadow rounded-md text-black">
         <div className="w-full flex justify-between items-center">
           <h2 className="text-2xl font-bold mb-2">Community</h2>
         </div>

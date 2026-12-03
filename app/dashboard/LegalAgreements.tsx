@@ -53,7 +53,7 @@ export default function LegalAgreements({ onCreated }: { onCreated: (docId: stri
   const field = "mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white font-normal";
 
   return (
-    <div className="p-4 bg-white shadow rounded-md text-black">
+    <div className="dash-page p-4 bg-white shadow rounded-md text-black">
       {!tpl ? (
         <>
           <h2 className="text-xl font-bold mb-1">Legal Agreements</h2>

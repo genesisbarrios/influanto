@@ -772,7 +772,7 @@ const LinkInBio = () => {
 
   return (
     <div
-      className="shadow rounded-md mx-auto"
+      className="dash-page shadow rounded-md mx-auto"
       style={{
         width: "calc(100% - 16px)",
         padding: "1rem",

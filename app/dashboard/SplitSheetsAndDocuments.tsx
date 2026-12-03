@@ -39,7 +39,7 @@ export default function SplitSheetsAndDocuments() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+      <div className="flex items-center justify-between gap-3 flex-wrap px-4 pt-4 sm:p-0">
         <h1 className="text-2xl font-bold">Split Sheets &amp; PDF Signer</h1>
         <div className="ml-auto inline-flex rounded-full bg-white p-1 shadow-sm border border-gray-200 text-sm">
           {([["split", "Split Sheets"], ["legal", "Legal Agreements"], ["docs", "PDF Signer"]] as const).map(([k, label]) => (

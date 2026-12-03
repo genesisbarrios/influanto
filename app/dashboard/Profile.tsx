@@ -997,7 +997,7 @@ const handleYouTubeMusicChange = (e: any) => {
           </div>
         </div>
       )}
-      <div className="bg-white dash-card text-black" style={containerStyle}>
+      <div className="dash-page bg-white dash-card text-black" style={containerStyle}>
         {user.newsletterLimitNotified && !user.newsletterLimitBannerDismissed && (
           <div className="relative mb-4 p-4 pr-10 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
             <button
@@ -1455,7 +1455,7 @@ const handleYouTubeMusicChange = (e: any) => {
     );
   }else if (isEditing){
     return (
-      <div className="profile-edit bg-white dash-card" style={containerStyle}>
+      <div className="dash-page profile-edit bg-white dash-card" style={containerStyle}>
         <style>{`.profile-edit label, .profile-edit h1, .profile-edit h2, .profile-edit h3 { color:#000 !important; }`}</style>
         <div className="w-full flex flex-wrap">
         <h2 className="text-xl sm:text-2xl font-bold mb-2 inline">Profile</h2>

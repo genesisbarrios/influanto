@@ -379,7 +379,7 @@ ${(data?.user?.name as string) || ''}`,
   const hasQuery = !!searchedTerm || (selectedGenre && selectedGenre !== "Other");
 
   return (
-    <div className="p-6 bg-white shadow-lg rounded-lg text-black">
+    <div className="dash-page p-4 sm:p-6 bg-white shadow-lg rounded-lg text-black">
       <h2 className="text-xl md:text-2xl font-semibold mb-1">Spotify Playlist Curator Search</h2>
       <p className="text-sm text-gray-500 mb-6">Select a genre to find Spotify playlist curators through the Spotify API.</p>
 

@@ -381,7 +381,7 @@ export default function Outreach() {
 
   if (view === "pick") {
     return (
-      <div className="p-4 bg-white shadow rounded-md text-black">
+      <div className="dash-page p-4 bg-white shadow rounded-md text-black">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold">Choose a Template</h2>
           <button className="btn btn-sm" onClick={() => setView("list")}>← Back</button>
@@ -415,7 +415,7 @@ export default function Outreach() {
     };
 
     return (
-      <div className="p-4 bg-white shadow rounded-md text-black">
+      <div className="dash-page p-4 bg-white shadow rounded-md text-black">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <h2 className="text-xl font-bold">Contacts</h2>
           <div className="flex gap-2">
@@ -552,7 +552,7 @@ export default function Outreach() {
 
     return (
       <>
-      <div className="p-4 bg-white shadow rounded-md text-black">
+      <div className="dash-page p-4 bg-white shadow rounded-md text-black">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold">{(nl as any).id ? "Edit Newsletter" : "New Newsletter"}</h2>
           <button className="btn btn-sm" onClick={() => { setView("list"); setEditing(null); setAlert(""); }}>← Back</button>
@@ -779,7 +779,7 @@ export default function Outreach() {
   );
 
   return (
-    <div className="p-4 bg-white shadow rounded-md text-black">
+    <div className="dash-page p-4 bg-white shadow rounded-md text-black">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h2 className="text-xl font-bold">Newsletter &amp; Mailing List</h2>
         <div className="flex gap-2">

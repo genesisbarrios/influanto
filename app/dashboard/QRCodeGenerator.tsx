@@ -532,7 +532,7 @@ useEffect(() => {
   return (
     <>
    
-    <div className="p-4 bg-white shadow rounded-md text-black">
+    <div className="dash-page p-4 bg-white shadow rounded-md text-black">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-bold mb-2">QR Codes</h2>
         {!showCreateView && (qrCodes.length < getMaxCodes() || !user?.hasAccess) && (

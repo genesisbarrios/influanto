@@ -130,7 +130,7 @@ export default function Documents({ focusId, notice, view }: { focusId?: string;
   };
 
   return (
-    <div className="p-4 bg-white shadow rounded-md text-black">
+    <div className="dash-page p-4 bg-white shadow rounded-md text-black">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
         <h2 className="text-xl font-bold">{view === "agreements" ? "Your agreements" : "PDF Signer"}</h2>
         <div className={`ml-auto ${view === "agreements" ? "hidden" : ""}`}>
