@@ -439,18 +439,18 @@ ${(data?.user?.name as string) || ''}`,
           No curators found for &quot;{queryLabel}&quot;. Try a different genre or search.
         </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-6">
           {playlists.map((playlist, index) => (
-            <div key={index} className="bg-gray-100 p-4 rounded-lg shadow-md hover:shadow-lg transition duration-300">
-              <div className="flex items-center mb-4">
+            <div key={index} className="bg-gray-100 p-3 sm:p-4 rounded-lg shadow-md hover:shadow-lg transition duration-300">
+              <div className="flex items-center mb-2 sm:mb-4">
                 {playlist.playlistCoverImage && (
                   <img
                     src={playlist.playlistCoverImage}
                     alt={`Cover for ${playlist.name}`}
-                    className="w-12 h-12 rounded-full mr-4"
+                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full mr-3 sm:mr-4 shrink-0"
                   />
                 )}
-                <div>
+                <div className="min-w-0">
                   <a
                     href={playlist.url}
                     target="_blank"
@@ -470,7 +470,7 @@ ${(data?.user?.name as string) || ''}`,
                 </div>
               </div>
 
-              <p className="text-sm text-gray-700">{playlist.description || "No description available"}</p>
+              <p className="text-sm text-gray-700 truncate sm:whitespace-normal sm:overflow-visible">{playlist.description || "No description available"}</p>
 
               <div className="text-xs text-gray-700 space-x-2">
                 {playlist.externalUrl && (
@@ -478,7 +478,7 @@ ${(data?.user?.name as string) || ''}`,
                     href={playlist.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block mt-2 px-4 py-2 text-white bg-blue-500 rounded-lg text-sm hover:bg-blue-600"
+                    className="inline-block mt-2 px-3 py-1.5 sm:px-4 sm:py-2 text-white bg-blue-500 rounded-lg text-sm hover:bg-blue-600"
                   >
                     Social Media
                   </a>
@@ -486,7 +486,7 @@ ${(data?.user?.name as string) || ''}`,
                 {playlist.email && (
                   <button
                     onClick={() => openEmail(playlist)}
-                    className="inline-block mt-2 px-4 py-2 text-white bg-green-500 rounded-lg text-sm hover:bg-green-600"
+                    className="inline-block mt-2 px-3 py-1.5 sm:px-4 sm:py-2 text-white bg-green-500 rounded-lg text-sm hover:bg-green-600"
                   >
                     <FontAwesomeIcon icon={faEnvelope} className="mr-1.5" /> Email
                   </button>
@@ -497,7 +497,7 @@ ${(data?.user?.name as string) || ''}`,
                     <button
                       onClick={() => showPitch(p)}
                       title={`You emailed this curator on ${new Date(p.created_at).toLocaleDateString()}`}
-                      className="inline-block mt-2 px-4 py-2 text-green-700 bg-green-50 border border-green-300 rounded-lg text-sm hover:bg-green-100"
+                      className="inline-block mt-2 px-3 py-1.5 sm:px-4 sm:py-2 text-green-700 bg-green-50 border border-green-300 rounded-lg text-sm hover:bg-green-100"
                     >
                       <FontAwesomeIcon icon={faEnvelopeOpen} className="mr-1.5" /> Pitched
                     </button>
