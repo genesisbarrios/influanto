@@ -245,6 +245,13 @@ const LinkInBio = () => {
   }, [linkInBio?.selectedProducts]);
 
   // Load the user's existing images for the picker gallery
+  // On phones the whole dashboard background takes the card color, so Link in Bio feels full screen.
+  const pageBg = linkInBio?.cardBgColor || "white";
+  useEffect(() => {
+    document.documentElement.style.setProperty("--dash-mobile-bg", pageBg);
+    return () => { document.documentElement.style.removeProperty("--dash-mobile-bg"); };
+  }, [pageBg]);
+
   const loadGallery = () => {
     fetch('/api/my-images').then(r => r.json()).then(j => setGalleryImages(Array.isArray(j?.images) ? j.images : [])).catch(() => {});
   };
@@ -545,7 +552,7 @@ const LinkInBio = () => {
       // Desktop: the Link in Bio card on the left, custom domain and analytics on the right
       <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
         <div
-          className="mx-auto bg-white dash-card text-black"
+          className="dash-page lib-page mx-auto bg-white dash-card text-black"
           style={{
             width: "calc(100% - 16px)",
             fontFamily: linkInBio?.font || 'inherit',
@@ -772,7 +779,7 @@ const LinkInBio = () => {
 
   return (
     <div
-      className="dash-page shadow rounded-md mx-auto"
+      className="dash-page lib-page shadow rounded-md mx-auto"
       style={{
         width: "calc(100% - 16px)",
         padding: "1rem",

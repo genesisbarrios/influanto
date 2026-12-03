@@ -91,7 +91,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex min-h-screen bg-white sm:bg-base-200">
+    <div className="dash-shell flex min-h-screen bg-white sm:bg-base-200">
       {/* Sidebar menu — desktop only, the mobile bottom bar takes over below sm */}
       <aside className="hidden sm:block sm:w-1/5 lg:w-[180px] p-0.5 sm:p-4 bg-base-100 shrink-0">
         <ul className="menu bg-base-100 w-full p-2 rounded-box text-xs sm:text-sm md:text-base">

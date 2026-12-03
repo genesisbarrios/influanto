@@ -85,6 +85,13 @@ progress::-webkit-progress-value {
   .dash-page.dash-card {
     padding: 1rem !important;
   }
+  /* Link in Bio sets --dash-mobile-bg to its card color; the page card then blends into it. */
+  .dash-shell {
+    background-color: var(--dash-mobile-bg, #fff) !important;
+  }
+  .lib-page {
+    background-color: transparent !important;
+  }
 }
 .dash-title {
   display: flex;
