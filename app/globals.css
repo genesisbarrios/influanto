@@ -232,7 +232,7 @@ progress::-webkit-progress-value {
 }
 /* Synthfluanto on phones: tighter body, and module rows wrap instead of overflowing */
 @media (max-width: 640px) {
-  .synth-chassis { padding: 12px 10px 14px; width: 100%; }
+  .synth-chassis { padding: 12px 10px 14px; width: calc(100% - 24px); margin: 8px auto 16px; }
   .synth-module { padding: 10px 8px 8px !important; max-width: 100%; }
   .synth-module > div { flex-wrap: wrap; row-gap: 10px; gap: 10px !important; }
   .synth-module { min-width: 0; }
