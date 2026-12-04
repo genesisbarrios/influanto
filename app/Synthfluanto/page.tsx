@@ -42,7 +42,7 @@ function SineSVG() {
            Q20,8 24,16
            Q28,24 32,16"
         fill="none"
-        stroke="#6366f1"
+        stroke="#38bdf8"
         strokeWidth="3"
       />
     </svg>
@@ -51,21 +51,21 @@ function SineSVG() {
 function TriangleSVG() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32">
-      <polyline fill="none" stroke="#6366f1" strokeWidth="3" points="0,24 8,8 24,24 32,8" />
+      <polyline fill="none" stroke="#38bdf8" strokeWidth="3" points="0,24 8,8 24,24 32,8" />
     </svg>
   );
 }
 function SquareSVG() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32">
-      <polyline fill="none" stroke="#6366f1" strokeWidth="3" points="0,24 8,24 8,8 24,8 24,24 32,24" />
+      <polyline fill="none" stroke="#38bdf8" strokeWidth="3" points="0,24 8,24 8,8 24,8 24,24 32,24" />
     </svg>
   );
 }
 function SawtoothSVG() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32">
-      <polyline fill="none" stroke="#6366f1" strokeWidth="3" points="0,24 8,8 8,24 16,8 16,24 24,8 24,24 32,8" />
+      <polyline fill="none" stroke="#38bdf8" strokeWidth="3" points="0,24 8,8 8,24 16,8 16,24 24,8 24,24 32,8" />
     </svg>
   );
 }
@@ -136,7 +136,7 @@ function SynthFader({
   displayValue,
   height = 70,
   width = 32,
-  color = "#09ecf3"
+  color = "#7dd3fc"
 }: {
   label: string;
   value: number;
@@ -356,7 +356,9 @@ export default function Synthfluanto() {
       feedback: feedbackDelayFeedback,
       wet: feedbackDelay
     });
-    const reverbNode = new Tone.Reverb({ decay: reverb });
+    // The Reverb knob is the wet mix (0 = dry). Tone's default is fully wet, which made the synth
+    // load very quiet and smeared, since the knob was being used as the decay time instead.
+    const reverbNode = new Tone.Reverb({ decay: 2.5, wet: reverb });
     const gainNode = new Tone.Gain(gain);
 
     // Meter, FFT, and Waveform
@@ -430,7 +432,7 @@ export default function Synthfluanto() {
   useEffect(() => { if (gainRef.current) gainRef.current.gain.value = gain; }, [gain]);
   useEffect(() => { if (lowpassRef.current) lowpassRef.current.frequency.value = lowpass; }, [lowpass]);
   useEffect(() => { if (hipassRef.current) hipassRef.current.frequency.value = hipass; }, [hipass]);
-  useEffect(() => { if (reverbRef.current) reverbRef.current.decay = reverb; }, [reverb]);
+  useEffect(() => { if (reverbRef.current) reverbRef.current.wet.value = reverb; }, [reverb]);
   useEffect(() => { if (distortionRef.current) distortionRef.current.distortion = distortion; }, [distortion]);
   useEffect(() => {
     if (chorusRef.current) {
@@ -1143,7 +1145,7 @@ useEffect(() => {
       ctx.scale(dpr, dpr);
 
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = "#09ecf3";
+      ctx.strokeStyle = "#7dd3fc";
       ctx.beginPath();
       for (let i = 0; i < data.length; i++) {
         const x = (i / data.length) * width;
@@ -1228,7 +1230,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
       <div style={{
         width: 24,
         height,
-        background: "#0b1220",
+        background: "#15171a",
         borderRadius: 8,
         border: "1px solid rgba(255,255,255,0.14)",
         display: "flex",
@@ -1238,7 +1240,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
         <div style={{
           width: "100%",
           height: `${percent * 100}%`,
-          background: percent > 0.8 ? "#ef4444" : percent > 0.5 ? "#facc15" : "#22d3ee",
+          background: percent > 0.8 ? "#ef4444" : percent > 0.5 ? "#facc15" : "#7dd3fc",
           borderRadius: 8,
           transition: "height 0.1s"
         }} />
@@ -1263,19 +1265,8 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
         padding: "0 8px",         // add horizontal padding for mobile
       }}
     >
-      <p
-        className="synth-brand font-bold mt-8 mb-2"
-        style={{
-          textAlign: "right",
-          width: isMobile ? "80%" : "90%",
-          fontSize: isMobile ? 16 : 32,
-          marginTop: isMobile ? 12 : 32,
-          marginBottom: isMobile ? 6 : 8,
-        }}
-      >
-        Synthfluanto
-      </p>
       <div className="synth-chassis">
+        <div className="synth-brand" style={{ fontSize: isMobile ? 18 : 30 }}>Synthfluanto</div>
         {/* Controls Row: Synth/osc/envelope/eq left, visualizer right */}
         <div
           style={{
@@ -1301,18 +1292,18 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
             <div
               className="synth-module"
               style={{
-              minWidth: isMobile ? 110 : 180,
-              maxWidth: isMobile ? 120 : 220,
               padding: isMobile ? "2px 4px" : "8px 12px",
               fontSize: isMobile ? 13 : 16,
               marginRight: isMobile ? 2 : 12,
               marginBottom: isMobile ? 0 : 0,
               display: "flex",
-              flexDirection: "column",
+              flexDirection: "row",
               alignItems: "flex-start",
+              gap: isMobile ? 8 : 16,
               boxSizing: "border-box"
               }}
             >
+              <div style={{ display: "flex", flexDirection: "column" }}>
               <div className="synth-label" style={{ color: "#181b20", fontWeight: 600, marginBottom: 4, fontSize: isMobile ? 13 : 16 }}>Synth</div>
               <select
               className="custom-select"
@@ -1329,7 +1320,9 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                 <option key={s.value} value={s.value}>{s.label}</option>
               ))}
               </select>
-              <div className="synth-label" style={{ color: "#181b20", fontWeight: 600, margin: isMobile ? "8px 0 2px 0" : "12px 0 4px 0", fontSize: isMobile ? 13 : 16 }}>Oscillator</div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column" }}>
+              <div className="synth-label" style={{ color: "#181b20", fontWeight: 600, marginBottom: 4, fontSize: isMobile ? 13 : 16 }}>Oscillator</div>
               <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 4 : 8 }}>
               <select
                 value={oscType}
@@ -1352,6 +1345,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                 </span>
               )}
               </div>
+              </div>
             </div>
           {/* Middle: Visualizer and Meter */}
        <div
@@ -1372,9 +1366,11 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
       </div>
       <MeterBar level={meterLevel} />
           </div>
+          {/* Envelope + Volume/EQ on one row */}
+          <div style={{ display: "flex", gap: 12, flexWrap: isMobile ? "wrap" : "nowrap", alignItems: "stretch" }}>
           {/* Envelope */}
           <div className="synth-module">
-            <div className="synth-module__title" style={{ fontWeight: 700, color: "#6366f1", marginBottom: 4, fontSize: 16, letterSpacing: 2, textAlign: "center" }}>Envelope</div>
+            <div className="synth-module__title" style={{ fontWeight: 700, color: "#38bdf8", marginBottom: 4, fontSize: 16, letterSpacing: 2, textAlign: "center" }}>Envelope</div>
             <div
               style={{
                 display: "flex",
@@ -1391,7 +1387,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           </div>
           {/* Volume + EQ */}
           <div className="synth-module">
-            <div className="synth-module__title" style={{ fontWeight: 700, color: "#6366f1", marginBottom: 4, fontSize: 16, letterSpacing: 2, textAlign: "center" }}>Volume + EQ</div>
+            <div className="synth-module__title" style={{ fontWeight: 700, color: "#38bdf8", marginBottom: 4, fontSize: 16, letterSpacing: 2, textAlign: "center" }}>Volume + EQ</div>
             <div
               style={{
                 display: "flex",
@@ -1411,10 +1407,11 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                     displayValue={`${filterRolloff}dB/oct`}
                     height={70}
                     width={32}
-                    color="#09ecf3"
+                    color="#7dd3fc"
                   />
 
             </div>
+          </div>
           </div>
         </div>
         {/* FX Grid */}
@@ -1428,7 +1425,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
         }}>
           {/* Left: Reverb + Delay */}
           <div className="synth-module">
-            <div className="synth-module__title" style={{ fontWeight: 700, color: "#6366f1", marginBottom: 8, fontSize: 18, letterSpacing: 2, textAlign: "center" }}>Reverb + Delay</div>
+            <div className="synth-module__title" style={{ fontWeight: 700, color: "#38bdf8", marginBottom: 8, fontSize: 18, letterSpacing: 2, textAlign: "center" }}>Reverb + Delay</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", justifyContent: "center" }}>
               <SvgKnob label="Reverb" min={0} max={1} step={0.01} value={reverb} onChange={setReverb} displayValue={reverb.toFixed(2)}  size={isMobile ? 36 : 56}/>
               <SvgKnob label="FB Delay" min={0.01} max={1} step={0.01} value={feedbackDelayTime} onChange={setFeedbackDelayTime} displayValue={feedbackDelayTime.toFixed(2)}  size={isMobile ? 36 : 56}/>
@@ -1444,7 +1441,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           </div>
           {/* Right: Modulation */}
           <div className="synth-module">
-            <div className="synth-module__title" style={{ fontWeight: 700, color: "#6366f1", marginBottom: 8, fontSize: 18, letterSpacing: 2, textAlign: "center" }}>Modulation</div>
+            <div className="synth-module__title" style={{ fontWeight: 700, color: "#38bdf8", marginBottom: 8, fontSize: 18, letterSpacing: 2, textAlign: "center" }}>Modulation</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", justifyContent: "center" }}>
               <SvgKnob label="Distortion" min={0} max={1} step={0.01} value={distortion} onChange={setDistortion} displayValue={distortion.toFixed(2)}  size={isMobile ? 36 : 56}/>
               <SvgKnob label="Chorus Wet" min={0} max={1} step={0.01} value={chorusWet} onChange={setChorusWet} displayValue={chorusWet.toFixed(2)}  size={isMobile ? 36 : 56}/>
@@ -1471,7 +1468,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
               {/* Presets */}
               <div style={{ minWidth: 220, background: "#f3f4f6", borderRadius: 10, padding: "10px 12px", border: "1px solid #e5e7eb" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontWeight: 700, fontSize: 13, color: "#6366f1", letterSpacing: 1 }}>PRESETS</span>
+                  <span style={{ fontWeight: 700, fontSize: 13, color: "#38bdf8", letterSpacing: 1 }}>PRESETS</span>
                   {showSavePreset ? (
                     <div style={{ display: "flex", gap: 4 }}>
                       <input
@@ -1480,18 +1477,18 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                         onChange={e => setSavePresetName(e.target.value)}
                         onKeyDown={e => { if (e.key === "Enter") handleSavePreset(); if (e.key === "Escape") setShowSavePreset(false); }}
                         placeholder="Name..."
-                        style={{ fontSize: 12, padding: "2px 6px", borderRadius: 6, border: "1px solid #6366f1", width: 90 }}
+                        style={{ fontSize: 12, padding: "2px 6px", borderRadius: 6, border: "1px solid #38bdf8", width: 90 }}
                       />
-                      <button onClick={handleSavePreset} disabled={savingPreset} style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "#6366f1", color: "#fff", border: "none", cursor: "pointer" }}>
+                      <button onClick={handleSavePreset} disabled={savingPreset} style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "#38bdf8", color: "#fff", border: "none", cursor: "pointer" }}>
                         {savingPreset ? "…" : <FontAwesomeIcon icon={faCheck} />}
                       </button>
                       <button onClick={() => setShowSavePreset(false)} style={{ fontSize: 12, padding: "2px 6px", borderRadius: 6, background: "#e5e7eb", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faXmark} /></button>
                     </div>
                   ) : (
                     <div style={{ display: "flex", gap: 4 }}>
-                      <button onClick={() => setShowSavePreset(true)} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#6366f1", color: "#fff", border: "none", cursor: "pointer" }}>Save</button>
+                      <button onClick={() => setShowSavePreset(true)} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#38bdf8", color: "#fff", border: "none", cursor: "pointer" }}>Save</button>
                       <button onClick={handleExportPresets} title="Export presets as JSON" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#0ea5e9", color: "#fff", border: "none", cursor: "pointer" }}>Export</button>
-                      <button onClick={() => importFileRef.current?.click()} title="Import presets from JSON" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#8b5cf6", color: "#fff", border: "none", cursor: "pointer" }}>Import</button>
+                      <button onClick={() => importFileRef.current?.click()} title="Import presets from JSON" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#0ea5e9", color: "#fff", border: "none", cursor: "pointer" }}>Import</button>
                       <input ref={importFileRef} type="file" accept=".json,application/json" onChange={handleImportPresets} style={{ display: "none" }} />
                     </div>
                   )}
@@ -1507,9 +1504,9 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                             value={editingName}
                             onChange={e => setEditingName(e.target.value)}
                             onKeyDown={e => { if (e.key === "Enter") handleRenamePreset(p.id); if (e.key === "Escape") setEditingPresetId(null); }}
-                            style={{ fontSize: 12, padding: "1px 4px", borderRadius: 4, border: "1px solid #6366f1", flex: 1, minWidth: 0 }}
+                            style={{ fontSize: 12, padding: "1px 4px", borderRadius: 4, border: "1px solid #38bdf8", flex: 1, minWidth: 0 }}
                           />
-                          <button onClick={() => handleRenamePreset(p.id)} style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "#6366f1", color: "#fff", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faCheck} /></button>
+                          <button onClick={() => handleRenamePreset(p.id)} style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "#38bdf8", color: "#fff", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faCheck} /></button>
                           <button onClick={() => setEditingPresetId(null)} style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "#e5e7eb", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faXmark} /></button>
                         </>
                       ) : (
@@ -1528,7 +1525,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
               {/* Melodies */}
               <div style={{ minWidth: 220, background: "#f3f4f6", borderRadius: 10, padding: "10px 12px", border: "1px solid #e5e7eb" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontWeight: 700, fontSize: 13, color: "#6366f1", letterSpacing: 1 }}>MELODIES</span>
+                  <span style={{ fontWeight: 700, fontSize: 13, color: "#38bdf8", letterSpacing: 1 }}>MELODIES</span>
                   {showSaveMelody ? (
                     <div style={{ display: "flex", gap: 4 }}>
                       <input
@@ -1537,15 +1534,15 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                         onChange={e => setSaveMelodyName(e.target.value)}
                         onKeyDown={e => { if (e.key === "Enter") handleSaveMelody(); if (e.key === "Escape") setShowSaveMelody(false); }}
                         placeholder="Name..."
-                        style={{ fontSize: 12, padding: "2px 6px", borderRadius: 6, border: "1px solid #6366f1", width: 90 }}
+                        style={{ fontSize: 12, padding: "2px 6px", borderRadius: 6, border: "1px solid #38bdf8", width: 90 }}
                       />
-                      <button onClick={handleSaveMelody} disabled={savingMelody || !recordedBlobs[currentMelody]} style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "#6366f1", color: "#fff", border: "none", cursor: "pointer" }}>
+                      <button onClick={handleSaveMelody} disabled={savingMelody || !recordedBlobs[currentMelody]} style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "#38bdf8", color: "#fff", border: "none", cursor: "pointer" }}>
                         {savingMelody ? "…" : <FontAwesomeIcon icon={faCheck} />}
                       </button>
                       <button onClick={() => setShowSaveMelody(false)} style={{ fontSize: 12, padding: "2px 6px", borderRadius: 6, background: "#e5e7eb", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faXmark} /></button>
                     </div>
                   ) : (
-                    <button onClick={() => setShowSaveMelody(true)} disabled={!recordedBlobs[currentMelody]} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: !recordedBlobs[currentMelody] ? "#d1d5db" : "#6366f1", color: "#fff", border: "none", cursor: !recordedBlobs[currentMelody] ? "not-allowed" : "pointer" }}>Save</button>
+                    <button onClick={() => setShowSaveMelody(true)} disabled={!recordedBlobs[currentMelody]} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: !recordedBlobs[currentMelody] ? "#d1d5db" : "#38bdf8", color: "#fff", border: "none", cursor: !recordedBlobs[currentMelody] ? "not-allowed" : "pointer" }}>Save</button>
                   )}
                 </div>
                 <div style={{ maxHeight: 110, overflowY: "auto", display: "flex", flexDirection: "column", gap: 2 }}>
@@ -1559,9 +1556,9 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                             value={editingName}
                             onChange={e => setEditingName(e.target.value)}
                             onKeyDown={e => { if (e.key === "Enter") handleRenameMelody(m.id); if (e.key === "Escape") setEditingMelodyId(null); }}
-                            style={{ fontSize: 12, padding: "1px 4px", borderRadius: 4, border: "1px solid #6366f1", flex: 1, minWidth: 0 }}
+                            style={{ fontSize: 12, padding: "1px 4px", borderRadius: 4, border: "1px solid #38bdf8", flex: 1, minWidth: 0 }}
                           />
-                          <button onClick={() => handleRenameMelody(m.id)} style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "#6366f1", color: "#fff", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faCheck} /></button>
+                          <button onClick={() => handleRenameMelody(m.id)} style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "#38bdf8", color: "#fff", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faCheck} /></button>
                           <button onClick={() => setEditingMelodyId(null)} style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "#e5e7eb", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faXmark} /></button>
                         </>
                       ) : (
@@ -1569,7 +1566,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                           <span style={{ flex: 1, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</span>
                           <button onClick={() => { setAudioUrl(m.audio_url); setLoadedMelodyName(m.name); }} style={{ fontSize: 10, padding: "1px 5px", borderRadius: 4, background: "#22c55e", color: "#fff", border: "none", cursor: "pointer" }}>Load</button>
                           <button onClick={() => { setEditingMelodyId(m.id); setEditingName(m.name); }} style={{ fontSize: 10, padding: "1px 5px", borderRadius: 4, background: "#f59e0b", color: "#fff", border: "none", cursor: "pointer" }}>Edit</button>
-                          <a href={m.audio_url} download={`${m.name.replace(/[^a-zA-Z0-9_-]/g, "_")}.mp3`} style={{ fontSize: 10, padding: "1px 5px", borderRadius: 4, background: "#3b82f6", color: "#fff", border: "none", cursor: "pointer", textDecoration: "none" }}>MP3</a>
+                          <a href={m.audio_url} download={`${m.name.replace(/[^a-zA-Z0-9_-]/g, "_")}.mp3`} style={{ fontSize: 10, padding: "1px 5px", borderRadius: 4, background: "#0ea5e9", color: "#fff", border: "none", cursor: "pointer", textDecoration: "none" }}>MP3</a>
                           <button onClick={() => handleDeleteMelody(m.id)} style={{ fontSize: 10, padding: "1px 5px", borderRadius: 4, background: "#ef4444", color: "#fff", border: "none", cursor: "pointer" }}>Del</button>
                         </>
                       )}
@@ -1631,8 +1628,8 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
               title="Start new melody"
             >
               <svg width="32" height="32" viewBox="0 0 32 32">
-                <rect x="4" y="4" width="24" height="24" rx="4" fill="#e0e7ff" />
-                <path d="M10 16h12M16 10v12" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
+                <rect x="4" y="4" width="24" height="24" rx="4" fill="#e0f2fe" />
+                <path d="M10 16h12M16 10v12" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
               </svg>
             </button>
             {/* Tuning knob */}
@@ -1646,7 +1643,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                 onChange={setTuningHz}
                 displayValue={tuningHz.toFixed(1) + "Hz"}
                 size={isMobile ? 46 : 52}
-                color={tuningHz === 440 ? "#6366f1" : "#f59e0b"}
+                color={tuningHz === 440 ? "#38bdf8" : "#f59e0b"}
               />
             </div>
           </div>
@@ -1684,7 +1681,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
               top: 0,
               width: isMobile ? 25.2 : 28, // 90% of 28
               height: isMobile ? 72 : 80, // 90% of 80
-              background: activeNotes.includes(`${key.black.note}${key.black.octave}`) ? "#6366f1" : "#222",
+              background: activeNotes.includes(`${key.black.note}${key.black.octave}`) ? "#38bdf8" : "#222",
               border: "1px solid #444",
               borderRadius: "0 0 4px 4px",
               zIndex: 2,
@@ -1703,7 +1700,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           style={{
             width: isMobile ? 36 : 40, // 90% of 40
             height: isMobile ? 108 : 120, // 90% of 120
-            background: activeNotes.includes(`${key.white.note}${key.white.octave}`) ? "#a5b4fc" : "#fff",
+            background: activeNotes.includes(`${key.white.note}${key.white.octave}`) ? "#bae6fd" : "#fff",
             border: "1px solid #bbb",
             borderRadius: "0 0 6px 6px",
             marginLeft: -1,
@@ -1733,7 +1730,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
       </div>
       <style>{`
         .pad:active {
-          background: #a5b4fc !important;
+          background: #bae6fd !important;
         }
         @keyframes recordFlash {
           0% { filter: drop-shadow(0 0 0px #ff4d4f); }
@@ -1759,7 +1756,7 @@ function SvgKnob({
   onChange,
   displayValue,
   size = 56,
-  color = "#09ecf3"
+  color = "#7dd3fc"
 }: {
   label: string;
   min: number;
