@@ -7,6 +7,7 @@ import ToolSeo from "@/components/ToolSeo";
 import * as Tone from "tone";
 import nextDynamic from "next/dynamic";
 import Header from "@/components/Header";
+import { DEFAULT_PRESETS } from "./presets";
 import { Stage, Layer, Line } from "react-konva";
 import { Suspense } from "react";
 import { useSession } from "next-auth/react";
@@ -789,6 +790,26 @@ const stopNote = useCallback((noteName: string) => {
 }, []);
 
   const [isMobile, setIsMobile] = useState(false);
+
+  // On laptop/desktop, shrink the synth so the whole chassis fits in the window height.
+  // transform doesn't change layout size, so the wrapper is given the scaled height.
+  const chassisRef = useRef<HTMLDivElement | null>(null);
+  const [fit, setFit] = useState<{ scale: number; height: number }>({ scale: 1, height: 0 });
+  useEffect(() => {
+    const el = chassisRef.current;
+    if (!el) return;
+    const update = () => {
+      const h = el.offsetHeight;
+      if (window.innerWidth <= 700 || !h) { setFit({ scale: 1, height: 0 }); return; }
+      const available = window.innerHeight - 72 - 24; // header clearance + a little breathing room
+      setFit({ scale: Math.min(1, available / h), height: h });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => { ro.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
   const { data: session } = useSession();
 
   const [savedPresets, setSavedPresets] = useState<{id: string; name: string; settings: any}[]>([]);
@@ -1265,8 +1286,24 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
         padding: "0 8px",         // add horizontal padding for mobile
       }}
     >
-      <div className="synth-chassis">
-        <div className="synth-brand" style={{ fontSize: isMobile ? 18 : 30 }}>Synthfluanto</div>
+      <div style={{ width: "100%", height: fit.scale < 1 ? fit.height * fit.scale : undefined }}>
+      <div
+        className="synth-chassis"
+        ref={chassisRef}
+        style={fit.scale < 1 ? { transform: `scale(${fit.scale})`, transformOrigin: "top center" } : undefined}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <div className="synth-brand" style={{ fontSize: isMobile ? 18 : 30 }}>Synthfluanto</div>
+          <select
+            aria-label="Default presets"
+            defaultValue=""
+            onChange={e => { const p = DEFAULT_PRESETS[Number(e.target.value)]; if (p) applySettings(p.settings); }}
+            style={{ borderRadius: 8, padding: isMobile ? "2px 4px" : "4px 8px", fontSize: isMobile ? 11 : 14 }}
+          >
+            <option value="" disabled>Default presets</option>
+            {DEFAULT_PRESETS.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
+          </select>
+        </div>
         {/* Controls Row: Synth/osc/envelope/eq left, visualizer right */}
         <div
           style={{
@@ -1727,6 +1764,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
 </div>
 
       </div>{/* /synth-chassis */}
+      </div>
       </div>
       <style>{`
         .pad:active {
