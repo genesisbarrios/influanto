@@ -116,6 +116,52 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
     }),
   },
   {
+    id: "beat-license",
+    name: "Beat License",
+    summary: "License an existing beat to an artist (lease or exclusive): license type, stream cap, files delivered, fee, royalty, publishing split and credit.",
+    inputs: [
+      { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
+      { key: "producer", label: "Producer / licensor (legal name)", placeholder: "Jane Doe p/k/a DJ Jane", contact: true },
+      { key: "artist", label: "Artist / licensee (legal name)", placeholder: "John Smith p/k/a Johnny", contact: true },
+      { key: "beat", label: "Beat title", placeholder: "Beat title" },
+      { key: "songs", label: "Artist's song title(s), if known", placeholder: "Song title" },
+      { key: "license", label: "License", type: "select", options: [NON_EXCLUSIVE, NON_EXCLUSIVE_UNLIMITED, EXCLUSIVE], default: NON_EXCLUSIVE },
+      { key: "streamCap", label: "Stream cap (total streams allowed)", type: "number", placeholder: "100000", showIf: { key: "license", values: [NON_EXCLUSIVE] } },
+      { key: "files", label: "Files delivered", type: "select", options: ["MP3", "WAV", "WAV + trackout stems"], default: "WAV" },
+      { key: "releaseYears", label: "Release deadline (years to release before rights are lost)", type: "number", placeholder: "2", default: "2" },
+      { key: "fee", label: "License fee (USD)", type: "number", placeholder: "50" },
+      { key: "points", label: "Producer royalty (% of master royalties)", type: "number", placeholder: "0" },
+      { key: "publishing", label: "Producer share of publishing (%)", type: "number", placeholder: "50" },
+      { key: "credit", label: "Producer credit", placeholder: "Prod. by DJ Jane" },
+      { key: "state", label: "Governing law (state/country)", placeholder: "Florida, USA" },
+    ],
+    build: (v) => {
+      const songs = (v.songs || "").trim();
+      const files = v.files === "MP3" ? "an MP3 file" : v.files === "WAV + trackout stems" ? "a high-quality WAV file plus the separate trackout stems" : "a high-quality WAV file";
+      return {
+        title: "Beat License Agreement",
+        intro: `This Beat License Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "producer")} (the "Producer") and ${val(v, "artist")} (the "Artist"). The Producer and the Artist are each a "Party" and together the "Parties."`,
+        sections: [
+          { heading: "1. The Beat", body: [`The Producer licenses to the Artist the instrumental titled "${val(v, "beat")}" (the "Beat") for use in ${songs ? `the following song(s): ${songs}` : "one new song recorded by the Artist"} (the "Master(s)"), on the terms below. The Beat was created by the Producer before this Agreement and is not a custom production.`] },
+          { heading: "2. Delivery", body: [`Within a reasonable time after the Fee is paid, the Producer will deliver the Beat as ${files}.`] },
+          { heading: "3. License Fee", body: [`The Artist will pay the Producer a license fee of ${money(v, "fee")} (the "Fee"). The Fee is due in full before delivery, is non-refundable and is not recoupable from the Producer's royalties.`] },
+          { heading: "4. Producer Royalty", body: [`The Producer will receive a royalty of ${pct(v, "points")} of all net master royalties and income the Artist receives from the exploitation of the Master(s), including streaming, downloads, physical sales, sync licenses and other uses, from the first dollar earned. Where the royalty is more than 0%, the Artist will add the Producer to the royalty splits for the Master(s) with the Artist's distributor or royalty split service, so the Producer's share is paid directly. For any income not paid through those splits, the Artist will account to the Producer at least twice a year with a statement and payment of any royalties due, and will provide reasonable access to records on request.`] },
+          { heading: "5. Publishing", body: [`The Parties agree the Producer owns ${pct(v, "publishing")} of the musical composition(s) embodied in the Master(s) (the "Composition"), including writer's and publisher's shares, and the Artist and any other writers own the remainder. Each Party may register its share with its performing rights organization, publishing administrator and the Mechanical Licensing Collective.`] },
+          licenseSection(v),
+          { heading: "7. Credit", body: [`The Artist will credit the Producer as "${val(v, "credit")}" wherever credits for the Master(s) appear, including streaming services, physical packaging and video descriptions, where the platform allows. Unintentional failure to give credit is not a breach, provided the Artist corrects it within a reasonable time after notice.`] },
+          { heading: "8. Samples", body: [`The Producer confirms the Beat is original, or that the Producer has identified any samples or third-party material in it in writing before delivery and is responsible for clearing them. The Artist is responsible for clearing any samples the Artist adds.`] },
+          { heading: "9. Name and Likeness", body: [`The Artist may use the Producer's name, approved likeness and biography to promote the Master(s). The Producer may use the Master(s) and the Artist's name to promote the Producer's beats and services (for example, in a portfolio or reel) after the Master(s) are publicly released.`] },
+          { heading: "10. Warranties", body: [`Each Party confirms it has the right to enter into this Agreement and that its contributions do not, to its knowledge, infringe the rights of any third party. Each Party will indemnify the other against claims arising from a breach of its own warranties.`] },
+          { heading: "11. General", body: [`This Agreement is governed by the laws of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+        ],
+        parties: [
+          { role: "Producer", name: (v.producer || "").trim() },
+          { role: "Artist", name: (v.artist || "").trim() },
+        ],
+      };
+    },
+  },
+  {
     id: "work-for-hire",
     name: "Work for Hire Agreement",
     summary: "Hire someone (a musician, engineer, designer, videographer) for a project. You own everything they make for it.",
