@@ -249,4 +249,10 @@ progress::-webkit-progress-value {
   .synth-lists > div > div:first-child { flex-wrap: wrap; gap: 4px; }
   .synth-lists * { font-size: 9px !important; }
   .synth-lists input { width: 60px !important; }
+  /* transport stays on one line, smaller */
+  .synth-transport__row { flex-wrap: nowrap !important; gap: 2px !important; }
+  .synth-transport__row button { width: 30px !important; height: 30px !important; margin-left: 2px !important; }
+  .synth-transport__row button svg { width: 22px !important; height: 22px !important; }
+  .synth-transport__layer { font-size: 8px !important; }
+  .synth-transport__tune { margin-left: 6px !important; }
 }

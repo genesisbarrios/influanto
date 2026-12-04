@@ -12,7 +12,7 @@ import { Stage, Layer, Line } from "react-konva";
 import { Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faXmark, faFloppyDisk, faArrowUp, faArrowDown } from "@fortawesome/free-solid-svg-icons";
 
 type BlobPart = any; 
 
@@ -935,17 +935,16 @@ useEffect(() => {
   function getMobilePianoKeys() {
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const keys = [];
-  for (let octave = 4; octave <= 5; octave++) {
+  // Two octaves, C3 through C5
+  for (let octave = 3; octave <= 5; octave++) {
     for (let i = 0; i < NOTE_NAMES.length; i++) {
-      // Stop at A5
-      if (octave === 5 && NOTE_NAMES[i] === 'B') break;
       keys.push({
         note: NOTE_NAMES[i],
         octave,
         isBlack: NOTE_NAMES[i].includes('#'),
         midi: 12 * (octave + 1) + i
       });
-      if (octave === 5 && NOTE_NAMES[i] === 'E') break;
+      if (octave === 5) break; // stop at C5
     }
   }
   return keys;
@@ -1306,15 +1305,6 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <div className="synth-brand" style={{ fontSize: isMobile ? 18 : 30 }}>Synthfluanto</div>
-          <select
-            aria-label="Default presets"
-            defaultValue=""
-            onChange={e => { const p = DEFAULT_PRESETS[Number(e.target.value)]; if (p) applySettings(p.settings); }}
-            style={{ borderRadius: 8, padding: isMobile ? "2px 4px" : "4px 8px", fontSize: isMobile ? 11 : 14 }}
-          >
-            <option value="" disabled>Default presets</option>
-            {DEFAULT_PRESETS.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
-          </select>
         </div>
         {/* Controls Row: Synth/osc/envelope/eq left, visualizer right */}
         <div
@@ -1513,14 +1503,14 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           width: isMobile ? "95%" : "100%",
           flexWrap: "wrap"
         }}>
-          {/* LEFT: Saved Presets & Melodies (logged-in only) */}
-          {session && (
+          {/* LEFT: Presets (everyone: default presets; signed in: saved too) & Melodies (signed in) */}
             <div className="synth-lists" style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
               {/* Presets */}
               <div style={{ minWidth: 220, background: "#f3f4f6", borderRadius: 10, padding: "10px 12px", border: "1px solid #e5e7eb" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                   <span style={{ fontWeight: 700, fontSize: 13, color: "#38bdf8", letterSpacing: 1 }}>PRESETS</span>
-                  {showSavePreset ? (
+                  <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                  {session && (showSavePreset ? (
                     <div style={{ display: "flex", gap: 4 }}>
                       <input
                         autoFocus
@@ -1537,13 +1527,24 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                     </div>
                   ) : (
                     <div style={{ display: "flex", gap: 4 }}>
-                      <button onClick={() => setShowSavePreset(true)} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#38bdf8", color: "#fff", border: "none", cursor: "pointer" }}>Save</button>
-                      <button onClick={handleExportPresets} title="Export presets as JSON" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#0ea5e9", color: "#fff", border: "none", cursor: "pointer" }}>Export</button>
-                      <button onClick={() => importFileRef.current?.click()} title="Import presets from JSON" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#0ea5e9", color: "#fff", border: "none", cursor: "pointer" }}>Import</button>
+                      <button onClick={() => setShowSavePreset(true)} title="Save preset" aria-label="Save preset" style={{ fontSize: 11, padding: "2px 7px", borderRadius: 6, background: "#38bdf8", color: "#fff", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faFloppyDisk} /></button>
+                      <button onClick={handleExportPresets} title="Export presets as JSON" aria-label="Export presets" style={{ fontSize: 11, padding: "2px 7px", borderRadius: 6, background: "#0ea5e9", color: "#fff", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faArrowUp} /></button>
+                      <button onClick={() => importFileRef.current?.click()} title="Import presets from JSON" aria-label="Import presets" style={{ fontSize: 11, padding: "2px 7px", borderRadius: 6, background: "#0ea5e9", color: "#fff", border: "none", cursor: "pointer" }}><FontAwesomeIcon icon={faArrowDown} /></button>
                       <input ref={importFileRef} type="file" accept=".json,application/json" onChange={handleImportPresets} style={{ display: "none" }} />
                     </div>
-                  )}
+                  ))}
+                  <select
+                    aria-label="Default presets"
+                    value=""
+                    onChange={e => { const d = DEFAULT_PRESETS[Number(e.target.value)]; if (d) applySettings(d.settings); }}
+                    style={{ fontSize: 11, padding: "2px 4px", borderRadius: 6, maxWidth: 120 }}
+                  >
+                    <option value="" disabled>Default presets</option>
+                    {DEFAULT_PRESETS.map((d, i) => <option key={d.name} value={i}>{d.name}</option>)}
+                  </select>
+                  </div>
                 </div>
+                {session && (
                 <div style={{ maxHeight: 110, overflowY: "auto", display: "flex", flexDirection: "column", gap: 2 }}>
                   {savedPresets.length === 0 && <span style={{ fontSize: 12, color: "#9ca3af", fontStyle: "italic" }}>No saved presets</span>}
                   {savedPresets.map(p => (
@@ -1571,9 +1572,11 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                     </div>
                   ))}
                 </div>
+                )}
               </div>
 
-              {/* Melodies */}
+              {/* Melodies (signed in only) */}
+              {session && (
               <div style={{ minWidth: 220, background: "#f3f4f6", borderRadius: 10, padding: "10px 12px", border: "1px solid #e5e7eb" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                   <span style={{ fontWeight: 700, fontSize: 13, color: "#38bdf8", letterSpacing: 1 }}>MELODIES</span>
@@ -1625,13 +1628,14 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                   ))}
                 </div>
               </div>
+              )}
             </div>
-          )}
+
 
           {/* RIGHT: Transport controls + tuning */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div className="synth-transport__row" style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {/* Record Button */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
               <button
                 onClick={recording ? stopAll : startRecording}
                 style={{ background: "transparent", border: "none", borderRadius: "50%", width: 40, height: 40, padding: 0, cursor: "pointer", outline: recording ? "2px solid #ef4444" : "none", animation: recording ? "recordFlash 1s infinite" : "none", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}
@@ -1640,7 +1644,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                 <RecordSVG overdub={!!recordedBlobs[currentMelody] && !recording} />
               </button>
               {recordedBlobs[currentMelody] && !recording && (
-                <span style={{ fontSize: 10, color: "#e11d74", fontWeight: 500, marginTop: 0, letterSpacing: 1, textTransform: "uppercase", width: "40px", display: "flex", alignItems: "center", justifyContent: "center", alignSelf: "center", marginLeft: 16 }}>layer</span>
+                <span className="synth-transport__layer" style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", fontSize: 10, color: "#e11d74", fontWeight: 500, letterSpacing: 1, textTransform: "uppercase", whiteSpace: "nowrap", pointerEvents: "none" }}>layer</span>
               )}
             </div>
             {/* Play Button */}
@@ -1684,7 +1688,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
               </svg>
             </button>
             {/* Tuning knob */}
-            <div style={{ marginLeft: 16, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <div className="synth-transport__tune" style={{ marginLeft: 16, display: "flex", flexDirection: "column", alignItems: "center" }}>
               <SvgKnob
                 label="A ="
                 min={420}
@@ -1715,12 +1719,15 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
   touchAction: "manipulation"
 }}>
   <div style={{ display: "flex", position: "relative" }}>
-    {groupedKeys.map((key, idx) => (
+    {groupedKeys.map((key, idx) => {
+      // On phones, size the 15 white keys (C3-C5) to fit the screen width
+      const kw = isMobile ? Math.max(16, Math.min(37.8, Math.floor(((typeof window !== "undefined" ? window.innerWidth : 390) - 84) / 15))) : 42;
+      return (
       <div
         key={key.white.note + key.white.octave + idx}
         style={{
           position: "relative",
-          width: isMobile ? 37.8 : 42 // 90% of 42
+          width: kw
         }}
       >
         {/* Black key */}
@@ -1728,9 +1735,9 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           <div
             style={{
               position: "absolute",
-              left: isMobile ? 25.2 : 28, // 90% of 28
+              left: kw * 0.667,
               top: 0,
-              width: isMobile ? 25.2 : 28, // 90% of 28
+              width: kw * 0.667,
               height: isMobile ? 72 : 80, // 90% of 80
               background: activeNotes.includes(`${key.black.note}${key.black.octave}`) ? "#38bdf8" : "#222",
               border: "1px solid #444",
@@ -1749,7 +1756,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
         {/* White key */}
         <div
           style={{
-            width: isMobile ? 36 : 40, // 90% of 40
+            width: kw * 0.952,
             height: isMobile ? 108 : 120, // 90% of 120
             background: activeNotes.includes(`${key.white.note}${key.white.octave}`) ? "#bae6fd" : "#fff",
             border: "1px solid #bbb",
@@ -1761,7 +1768,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
             alignItems: "flex-end",
             justifyContent: "center",
             fontWeight: 600,
-            fontSize: isMobile ? 11.7 : 13, // 90% of 13
+            fontSize: isMobile ? Math.min(11.7, kw * 0.42) : 13,
             cursor: "pointer"
           }}
           onMouseDown={() => playNote(`${key.white.note}${key.white.octave}`)}
@@ -1773,7 +1780,8 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           {key.white.note}{key.white.octave}
         </div>
       </div>
-    ))}
+      );
+    })}
   </div>
 </div>
 
