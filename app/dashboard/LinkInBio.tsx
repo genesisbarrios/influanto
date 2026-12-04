@@ -252,6 +252,23 @@ const LinkInBio = () => {
     return () => { document.documentElement.style.removeProperty("--dash-mobile-bg"); };
   }, [pageBg]);
 
+  // The user's release pages, offered as ready-made links.
+  const [releasePages, setReleasePages] = useState<any[]>([]);
+  useEffect(() => {
+    apiClient.get("/get-release-pages")
+      .then((res: any) => setReleasePages((Array.isArray(res?.data) ? res.data : []).filter((p: any) => p?.slug && p.pageType !== "epk")))
+      .catch(() => {});
+  }, []);
+  const releaseUrl = (p: any) => `${window.location.origin}/release/${p.slug}`;
+  const addReleaseLink = (slug: string) => {
+    const page = releasePages.find((p: any) => p.slug === slug);
+    if (!page) return;
+    const link = { url: releaseUrl(page), name: page.name || "New release", image: page.image || "" };
+    // Fill the empty starter row instead of leaving a blank link above it.
+    const blank = links.length === 1 && !links[0]?.url && !links[0]?.name;
+    setLinks(blank ? [link] : [...links, link]);
+  };
+
   const loadGallery = () => {
     fetch('/api/my-images').then(r => r.json()).then(j => setGalleryImages(Array.isArray(j?.images) ? j.images : [])).catch(() => {});
   };
@@ -904,6 +921,28 @@ const LinkInBio = () => {
               >
                 Add Link
               </button>
+
+              {releasePages.length > 0 && (
+                <div className="mt-4" style={{ fontFamily: linkInBio?.font || 'inherit' }}>
+                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Add a release page</p>
+                  <p className="text-xs text-gray-500 mb-2">Pick one of your release pages to add it as a link with its name and artwork.</p>
+                  <select
+                    className="select select-bordered select-sm w-3/4"
+                    value=""
+                    onChange={(e) => addReleaseLink(e.target.value)}
+                  >
+                    <option value="" disabled>Choose a release page…</option>
+                    {releasePages.map((p: any) => {
+                      const added = links.some((l: any) => l?.url && l.url.replace(/\/$/, "").endsWith(`/release/${p.slug}`));
+                      return (
+                        <option key={p.slug} value={p.slug} disabled={added}>
+                          {(p.name || p.slug) + (added ? " (added)" : "")}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
             </div>
 
             {/* ── RIGHT column: Styles ── */}
