@@ -482,11 +482,11 @@ export function ToolSchema({ slug, name, appName, description, category = "Multi
   );
 }
 
-export default function ToolSeo({ slug, className = "" }: { slug: keyof typeof TOOL_SEO; className?: string }) {
+export default function ToolSeo({ slug, className = "", relatedTitle }: { slug: keyof typeof TOOL_SEO; className?: string; relatedTitle?: string }) {
   const t = TOOL_SEO[slug];
   return (
     <>
-      <SeoContent className={className} sections={t.sections} faqs={t.faqs} related={t.related} />
+      <SeoContent className={className} sections={t.sections} faqs={t.faqs} related={t.related} relatedTitle={relatedTitle} />
       <ToolSchema slug={slug} name={t.name} appName={t.appName} description={t.description} category={t.category} />
     </>
   );

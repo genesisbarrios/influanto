@@ -1740,7 +1740,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
       `}</style>
     </Suspense>
     {/* outside Suspense so it is in the server-rendered HTML */}
-    <ToolSeo slug="Synthfluanto" />
+    <ToolSeo slug="Synthfluanto" relatedTitle="Other Tools" />
     <Footer />
     </>
   );

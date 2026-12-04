@@ -29,11 +29,13 @@ export default function SeoContent({
   sections = [],
   faqs = [],
   related = [],
+  relatedTitle = "Related",
   className = "",
 }: {
   sections?: SeoSection[];
   faqs?: SeoFaq[];
   related?: SeoLink[];
+  relatedTitle?: string;
   className?: string;
 }) {
   return (
@@ -62,7 +64,7 @@ export default function SeoContent({
 
       {related.length > 0 && (
         <nav aria-label="Related" className="border-t border-base-300 pt-6">
-          <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-3">Related</p>
+          <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-3">{relatedTitle}</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {related.map(l => (
               <li key={l.href}>
