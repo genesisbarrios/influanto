@@ -12,6 +12,8 @@ export const metadata = getSEOTags({
     title: "Synthfluanto \u2014 Free Online Synthesizer | Influanto",
     description: "Play Synthfluanto, a free online synthesizer: pick oscillator waveforms, shape the sound with filters, reverb, delay and distortion, and record your ideas. No download needed.",
     url: "https://www.influanto.com/Synthfluanto",
+    // screenshot of the synth on desktop
+    images: [{ url: "https://www.influanto.com/og/synthfluanto.png", width: 1200, height: 630, alt: "Synthfluanto online synthesizer" }],
   },
 });
 

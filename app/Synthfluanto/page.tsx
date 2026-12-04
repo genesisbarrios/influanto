@@ -802,7 +802,8 @@ const stopNote = useCallback((noteName: string) => {
     if (!el) return;
     const update = () => {
       const h = el.offsetHeight;
-      if (window.innerWidth <= 700 || !h) { setFit({ scale: 1, height: 0 }); return; }
+      // Phones (portrait, or landscape where the height is tiny) use the full width and scroll instead.
+      if (window.innerWidth <= 700 || window.innerHeight < 500 || !h) { setFit({ scale: 1, height: 0 }); return; }
       // Space below the nav bar (measured, since its height varies), minus the room's bottom
       // padding and a margin above and below the synth.
       const navH = Math.max(72, document.querySelector("header")?.getBoundingClientRect().bottom ?? 72);
@@ -813,8 +814,11 @@ const stopNote = useCallback((noteName: string) => {
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
+    // iOS can report the old size during the resize event, so re-measure after rotation settles.
+    const onRotate = () => setTimeout(update, 250);
     window.addEventListener("resize", update);
-    return () => { ro.disconnect(); window.removeEventListener("resize", update); };
+    window.addEventListener("orientationchange", onRotate);
+    return () => { ro.disconnect(); window.removeEventListener("resize", update); window.removeEventListener("orientationchange", onRotate); };
   }, []);
   const { data: session } = useSession();
 
@@ -838,8 +842,10 @@ const stopNote = useCallback((noteName: string) => {
       setIsMobile(window.innerWidth <= 700);
     }
     handleResize();
+    const onRotate = () => setTimeout(handleResize, 250);
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", onRotate);
+    return () => { window.removeEventListener("resize", handleResize); window.removeEventListener("orientationchange", onRotate); };
   }, []);
 
   // --- MIDI support ---
