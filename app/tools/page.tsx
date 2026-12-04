@@ -190,7 +190,7 @@ export default function Tools() {
             width: "100%",
             margin: "0 auto",
           }}
-          className={`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ${showSidebar ? "" : "tools-grid-loggedin"}`}
+          className={`tools-grid grid-cols-2 lg:grid-cols-4 ${showSidebar ? "" : "tools-grid-loggedin"}`}
         >
           {tools.map((tool, i) => (
             <Link
@@ -215,13 +215,13 @@ export default function Tools() {
               data-reveal="zoom"
               className="tool-card"
             >
-              <span style={{ marginBottom: "0.75rem", fontSize: "2.5rem", color: tool.color, lineHeight: 1 }}>
+              <span className="tool-card__icon" style={{ marginBottom: "0.75rem", fontSize: "2.5rem", color: tool.color, lineHeight: 1 }}>
                 {TOOL_ICONS[tool.href] ? <Icon3D name={TOOL_ICONS[tool.href]} size={72} /> : <Icon3D name="star" size={72} />}
               </span>
-              <span style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: "0.5rem" }}>
+              <span className="tool-card__title" style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: "0.5rem" }}>
                 {tool.title}
               </span>
-              <span style={{ color: "#666", fontSize: "0.98rem" }}>{tool.description}</span>
+              <span className="tool-card__desc" style={{ color: "#666", fontSize: "0.98rem" }}>{tool.description}</span>
             </Link>
           ))}
         </div>
@@ -273,6 +273,18 @@ export default function Tools() {
     <style>{`
       #tools-bg {
         background: #638bcf !important;
+      }
+
+      /* phones: 2x2 grid of compact cards so four tools are visible at once */
+      @media (max-width: 639px) {
+        .tool-pane { padding: 1rem 0.75rem !important; }
+        .tool-pane h1 { margin: 0.5rem 0 1rem 0.25rem !important; font-size: 1.2rem !important; }
+        .tools-grid { gap: 0.6rem !important; }
+        .tool-card { padding: 0.9rem 0.5rem !important; min-height: 0 !important; border-radius: 12px !important; }
+        .tool-card img { width: 44px !important; height: 44px !important; }
+        .tool-card__icon { margin-bottom: 0.4rem !important; }
+        .tool-card__title { font-size: 0.85rem !important; margin-bottom: 0.25rem !important; line-height: 1.2; }
+        .tool-card__desc { font-size: 0.7rem !important; line-height: 1.3; }
       }
       
       @media (min-width: 640px) {

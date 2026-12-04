@@ -12,6 +12,8 @@ export const metadata = getSEOTags({
     title: "Free Music Tools for Artists & Producers | Influanto",
     description: "Free online tools for musicians: LUFS meter, WAV to MP3 and MP4 to MOV converters, split sheet generator, BPM calculator, key finder, tuner, metronome, ear training, synth, metadata editor and more.",
     url: "https://www.influanto.com/tools",
+    // screenshot of the music tools grid
+    images: [{ url: "https://www.influanto.com/og/music-tools.png", width: 1200, height: 630, alt: "Influanto free music tools" }],
   },
 });
 

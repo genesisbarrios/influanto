@@ -224,8 +224,10 @@ function SynthFader({
           />
         </svg>
       </div>
-      <div className="synth-label" style={{ fontWeight: 600, fontSize: 13, color: "#181b20", marginTop: 2 }}>{label}</div>
-      <div style={{ fontSize: 12, color, marginTop: 1 }}>{displayValue ?? value}</div>
+      <div className="synth-knob">
+        <div className="synth-label" style={{ fontWeight: 600, fontSize: 13, color: "#181b20", marginTop: 2 }}>{label}</div>
+        <div className="synth-knob__value" style={{ fontSize: 12, color, marginTop: 1 }}>{displayValue ?? value}</div>
+      </div>
     </div>
   );
 }
@@ -801,7 +803,11 @@ const stopNote = useCallback((noteName: string) => {
     const update = () => {
       const h = el.offsetHeight;
       if (window.innerWidth <= 700 || !h) { setFit({ scale: 1, height: 0 }); return; }
-      const available = window.innerHeight - 72 - 24; // header clearance + a little breathing room
+      // Space below the nav bar (measured, since its height varies), minus the room's bottom
+      // padding and a margin above and below the synth.
+      const navH = Math.max(72, document.querySelector("header")?.getBoundingClientRect().bottom ?? 72);
+      const MARGIN = 28;
+      const available = window.innerHeight - navH - 32 - MARGIN * 2;
       setFit({ scale: Math.min(1, available / h), height: h });
     };
     update();
@@ -1404,7 +1410,9 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
       <MeterBar level={meterLevel} />
           </div>
           {/* Envelope + Volume/EQ on one row */}
-          <div style={{ display: "flex", gap: 12, flexWrap: isMobile ? "wrap" : "nowrap", alignItems: "stretch" }}>
+          <div style={isMobile
+            ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, width: "100%" }
+            : { display: "flex", gap: 12, flexWrap: "nowrap", alignItems: "stretch" }}>
           {/* Envelope */}
           <div className="synth-module">
             <div className="synth-module__title" style={{ fontWeight: 700, color: "#38bdf8", marginBottom: 4, fontSize: 16, letterSpacing: 2, textAlign: "center" }}>Envelope</div>
@@ -1416,10 +1424,10 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                 width: isMobile ? "100%" : undefined
               }}
             >
-              <SvgKnob label="Attack" min={0.001} max={2} step={0.001} value={attack} onChange={setAttack} displayValue={attack.toFixed(2) + "s"}  size={isMobile ? 50 : 56}/>
-              <SvgKnob label="Decay" min={0.01} max={2} step={0.01} value={decay} onChange={setDecay} displayValue={decay.toFixed(2) + "s"}  size={isMobile ? 50 : 56}/>
-              <SvgKnob label="Sustain" min={0} max={1} step={0.01} value={sustain} onChange={setSustain} displayValue={sustain.toFixed(2)}  size={isMobile ? 50 : 56}/>
-              <SvgKnob label="Release" min={0.01} max={4} step={0.01} value={release} onChange={setRelease} displayValue={release.toFixed(2) + "s"}  size={isMobile ? 50 : 56}/>
+              <SvgKnob label="Attack" min={0.001} max={2} step={0.001} value={attack} onChange={setAttack} displayValue={attack.toFixed(2) + "s"}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Decay" min={0.01} max={2} step={0.01} value={decay} onChange={setDecay} displayValue={decay.toFixed(2) + "s"}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Sustain" min={0} max={1} step={0.01} value={sustain} onChange={setSustain} displayValue={sustain.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Release" min={0.01} max={4} step={0.01} value={release} onChange={setRelease} displayValue={release.toFixed(2) + "s"}  size={isMobile ? 32 : 56}/>
             </div>
           </div>
           {/* Volume + EQ */}
@@ -1433,17 +1441,17 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                 width: isMobile ? "100%" : undefined
               }}
             >
-              <SvgKnob label="Gain" min={0} max={1} step={0.01} value={gain} onChange={setGain} displayValue={gain.toFixed(2)}  size={isMobile ? 50 : 56}/>
-              <SvgKnob label="Glide" min={0} max={1} step={0.01} value={glide} onChange={setGlide} displayValue={glide.toFixed(2) + "s"}  size={isMobile ? 50 : 56}/>
-              <SvgKnob label="Hipass" min={20} max={5000} step={1} value={hipass} onChange={setHipass} displayValue={Math.round(hipass) + "Hz"}  size={isMobile ? 50 : 56}/>
-              <SvgKnob label="Lowpass" min={20} max={20000} step={1} value={lowpass} onChange={setLowpass} displayValue={Math.round(lowpass) + "Hz"}  size={isMobile ? 50 : 56}/>
+              <SvgKnob label="Gain" min={0} max={1} step={0.01} value={gain} onChange={setGain} displayValue={gain.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Glide" min={0} max={1} step={0.01} value={glide} onChange={setGlide} displayValue={glide.toFixed(2) + "s"}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Hipass" min={20} max={5000} step={1} value={hipass} onChange={setHipass} displayValue={Math.round(hipass) + "Hz"}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Lowpass" min={20} max={20000} step={1} value={lowpass} onChange={setLowpass} displayValue={Math.round(lowpass) + "Hz"}  size={isMobile ? 32 : 56}/>
                   <SynthFader
                     label="Rolloff"
                     value={filterRolloff}
                     onChange={setFilterRolloff}
                     displayValue={`${filterRolloff}dB/oct`}
-                    height={70}
-                    width={32}
+                    height={isMobile ? 48 : 70}
+                    width={isMobile ? 22 : 32}
                     color="#7dd3fc"
                   />
 
@@ -1464,12 +1472,12 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           <div className="synth-module">
             <div className="synth-module__title" style={{ fontWeight: 700, color: "#38bdf8", marginBottom: 8, fontSize: 18, letterSpacing: 2, textAlign: "center" }}>Reverb + Delay</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", justifyContent: "center" }}>
-              <SvgKnob label="Reverb" min={0} max={1} step={0.01} value={reverb} onChange={setReverb} displayValue={reverb.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="FB Delay" min={0.01} max={1} step={0.01} value={feedbackDelayTime} onChange={setFeedbackDelayTime} displayValue={feedbackDelayTime.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="FB Delay Wet" min={0} max={1} step={0.01} value={feedbackDelay} onChange={setFeedbackDelay} displayValue={feedbackDelay.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="FB Feedback" min={0} max={0.95} step={0.01} value={feedbackDelayFeedback} onChange={setFeedbackDelayFeedback} displayValue={feedbackDelayFeedback.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="PingPong Delay" min={0.01} max={1} step={0.01} value={pingPongDelayTime} onChange={setPingPongDelayTime} displayValue={pingPongDelayTime.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="PP Wet" min={0} max={1} step={0.01} value={pingPong} onChange={setPingPong} displayValue={pingPong.toFixed(2)}  size={isMobile ? 36 : 56}/>
+              <SvgKnob label="Reverb" min={0} max={1} step={0.01} value={reverb} onChange={setReverb} displayValue={reverb.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="FB Delay" min={0.01} max={1} step={0.01} value={feedbackDelayTime} onChange={setFeedbackDelayTime} displayValue={feedbackDelayTime.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="FB Delay Wet" min={0} max={1} step={0.01} value={feedbackDelay} onChange={setFeedbackDelay} displayValue={feedbackDelay.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="FB Feedback" min={0} max={0.95} step={0.01} value={feedbackDelayFeedback} onChange={setFeedbackDelayFeedback} displayValue={feedbackDelayFeedback.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="PingPong Delay" min={0.01} max={1} step={0.01} value={pingPongDelayTime} onChange={setPingPongDelayTime} displayValue={pingPongDelayTime.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="PP Wet" min={0} max={1} step={0.01} value={pingPong} onChange={setPingPong} displayValue={pingPong.toFixed(2)}  size={isMobile ? 32 : 56}/>
               {/* Hide PP Feedback on mobile */}
               {!isMobile && (
                 <SvgKnob label="PP Feedback" min={0} max={0.95} step={0.01} value={pingPongFeedback} onChange={setPingPongFeedback} displayValue={pingPongFeedback.toFixed(2)}  size={56}/>
@@ -1480,12 +1488,12 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
           <div className="synth-module">
             <div className="synth-module__title" style={{ fontWeight: 700, color: "#38bdf8", marginBottom: 8, fontSize: 18, letterSpacing: 2, textAlign: "center" }}>Modulation</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", justifyContent: "center" }}>
-              <SvgKnob label="Distortion" min={0} max={1} step={0.01} value={distortion} onChange={setDistortion} displayValue={distortion.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="Chorus Wet" min={0} max={1} step={0.01} value={chorusWet} onChange={setChorusWet} displayValue={chorusWet.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="Chorus Freq" min={0.1} max={8} step={0.1} value={chorusFreq} onChange={setChorusFreq} displayValue={chorusFreq.toFixed(1) + "Hz"}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="Chorus Depth" min={0} max={1} step={0.01} value={chorusDepth} onChange={setChorusDepth} displayValue={chorusDepth.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="Tremolo" min={0} max={1} step={0.01} value={tremolo} onChange={setTremolo} displayValue={tremolo.toFixed(2)}  size={isMobile ? 36 : 56}/>
-              <SvgKnob label="Trem Freq" min={0.1} max={20} step={0.1} value={tremoloFreq} onChange={setTremoloFreq} displayValue={tremoloFreq.toFixed(1) + "Hz"}  size={isMobile ? 36 : 56}/>
+              <SvgKnob label="Distortion" min={0} max={1} step={0.01} value={distortion} onChange={setDistortion} displayValue={distortion.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Chorus Wet" min={0} max={1} step={0.01} value={chorusWet} onChange={setChorusWet} displayValue={chorusWet.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Chorus Freq" min={0.1} max={8} step={0.1} value={chorusFreq} onChange={setChorusFreq} displayValue={chorusFreq.toFixed(1) + "Hz"}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Chorus Depth" min={0} max={1} step={0.01} value={chorusDepth} onChange={setChorusDepth} displayValue={chorusDepth.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Tremolo" min={0} max={1} step={0.01} value={tremolo} onChange={setTremolo} displayValue={tremolo.toFixed(2)}  size={isMobile ? 32 : 56}/>
+              <SvgKnob label="Trem Freq" min={0.1} max={20} step={0.1} value={tremoloFreq} onChange={setTremoloFreq} displayValue={tremoloFreq.toFixed(1) + "Hz"}  size={isMobile ? 32 : 56}/>
             </div>
           </div>
         </div>
@@ -1501,7 +1509,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
         }}>
           {/* LEFT: Saved Presets & Melodies (logged-in only) */}
           {session && (
-            <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+            <div className="synth-lists" style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
               {/* Presets */}
               <div style={{ minWidth: 220, background: "#f3f4f6", borderRadius: 10, padding: "10px 12px", border: "1px solid #e5e7eb" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
@@ -1679,7 +1687,7 @@ function FrequencyBarVisualizer({ data }: { data: number[] }) {
                 value={tuningHz}
                 onChange={setTuningHz}
                 displayValue={tuningHz.toFixed(1) + "Hz"}
-                size={isMobile ? 46 : 52}
+                size={isMobile ? 32 : 52}
                 color={tuningHz === 440 ? "#38bdf8" : "#f59e0b"}
               />
             </div>
@@ -1807,9 +1815,10 @@ function SvgKnob({
   color?: string;
 }) {
   const angle = 135 + ((value - min) / (max - min)) * 270;
-  const radius = size / 2 - 8;
+  const radius = size / 2 - Math.max(3, size * 0.14);
   const center = size / 2;
-  const pointerLength = radius - 8;
+  const pointerLength = radius * 0.6;
+  const stroke = size < 40 ? 2.5 : 4;
   const rad = (angle * Math.PI) / 180;
   const pointerX = center + pointerLength * Math.cos(rad);
   const pointerY = center + pointerLength * Math.sin(rad);
@@ -1839,7 +1848,7 @@ function SvgKnob({
   }
 
   return (
-    <div style={{ textAlign: "center", width: size + 8, userSelect: "none" }}>
+    <div className="synth-knob" style={{ textAlign: "center", width: size + 8, userSelect: "none" }}>
       <div
         style={{ cursor: "pointer", display: "inline-block" }}
         onPointerDown={handlePointerDown}
@@ -1854,14 +1863,14 @@ function SvgKnob({
             r={radius}
             fill="#f3f4f6"
             stroke="#bbb"
-            strokeWidth={3}
+            strokeWidth={size < 40 ? 2 : 3}
           />
           {/* Arc */}
           <path
             d={describeArc(center, center, radius, 135, angle)}
             fill="none"
             stroke={color}
-            strokeWidth={4}
+            strokeWidth={stroke}
             strokeLinecap="round"
           />
           {/* Pointer */}
@@ -1871,15 +1880,15 @@ function SvgKnob({
             x2={pointerX}
             y2={pointerY}
             stroke={color}
-            strokeWidth={4}
+            strokeWidth={stroke}
             strokeLinecap="round"
           />
           {/* Center dot */}
-          <circle cx={center} cy={center} r={5} fill={color} />
+          <circle cx={center} cy={center} r={Math.max(2.5, size * 0.09)} fill={color} />
         </svg>
       </div>
       <div className="synth-label" style={{ fontWeight: 600, fontSize: 14, color: "#181b20" }}>{label}</div>
-      <div style={{ fontSize: 13, color }}>{displayValue ?? value}</div>
+      <div className="synth-knob__value" style={{ fontSize: 13, color }}>{displayValue ?? value}</div>
     </div>
   );
 }
