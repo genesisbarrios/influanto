@@ -8,39 +8,16 @@ import ToolJoinSidebar, { useShowJoinSidebar, toolPaneClass } from "@/components
 import { getSEOTags } from "@/libs/seo";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowUpFromBracket } from "@fortawesome/free-solid-svg-icons";
-
-// Estimate tempo from an audio buffer via an onset-energy autocorrelation.
-function detectBPM(data: Float32Array, sampleRate: number): number {
-  const frame = 1024, hop = 512;
-  const env: number[] = [];
-  for (let i = 0; i + frame <= data.length; i += hop) {
-    let e = 0;
-    for (let j = 0; j < frame; j++) { const s = data[i + j]; e += s * s; }
-    env.push(e);
-  }
-  const flux: number[] = [];
-  for (let i = 1; i < env.length; i++) { const d = env[i] - env[i - 1]; flux.push(d > 0 ? d : 0); }
-  const envRate = sampleRate / hop;
-  const minLag = Math.floor((envRate * 60) / 180);
-  const maxLag = Math.ceil((envRate * 60) / 60);
-  let bestLag = -1, best = -1;
-  for (let lag = minLag; lag <= maxLag; lag++) {
-    let sum = 0;
-    for (let i = lag; i < flux.length; i++) sum += flux[i] * flux[i - lag];
-    if (sum > best) { best = sum; bestLag = lag; }
-  }
-  if (bestLag <= 0) return 0;
-  let bpm = (60 * envRate) / bestLag;
-  while (bpm < 70) bpm *= 2;
-  while (bpm > 180) bpm /= 2;
-  return Math.round(bpm);
-}
+import { detectBPM } from "@/libs/bpm";
 
 export default function BPMCalculator() {
   const showSidebar = useShowJoinSidebar();
   const [bpm, setBpm] = useState<number>(0);
   const [tapTimes, setTapTimes] = useState<number[]>([]);
   const [analyzing, setAnalyzing] = useState(false);
+  // Precise value from an uploaded file (null after tapping); half/double time shown as alternatives.
+  const [detected, setDetected] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
 
   const handleUpload = async (file?: File) => {
@@ -52,9 +29,15 @@ export default function BPMCalculator() {
       const ctx: AudioContext = new Ctx();
       const audio = await ctx.decodeAudioData(buf);
       ctx.close().catch(() => {});
-      setBpm(detectBPM(audio.getChannelData(0), audio.sampleRate));
+      const channels = Array.from({ length: audio.numberOfChannels }, (_, c) => audio.getChannelData(c));
+      const found = detectBPM(channels, audio.sampleRate);
+      setUploadError(found ? null : "Couldn't find a steady beat in this file.");
+      setDetected(found || null);
+      setBpm(Math.round(found));
+      setTapTimes([]);
     } catch {
-      /* ignore decode errors */
+      setUploadError("Couldn't read this audio file.");
+      setDetected(null);
     } finally {
       setAnalyzing(false);
     }
@@ -71,6 +54,7 @@ export default function BPMCalculator() {
         const intervals = newTaps.slice(1).map((t, i) => t - newTaps[i]);
         const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
         setBpm(Math.round(60000 / avgMs));
+        setDetected(null);
       }
       return newTaps;
     });
@@ -127,6 +111,8 @@ export default function BPMCalculator() {
     e.stopPropagation(); // Prevent the reset button from triggering a tap
     setBpm(0);
     setTapTimes([]);
+    setDetected(null);
+    setUploadError(null);
   };
 
   return (
@@ -170,6 +156,14 @@ export default function BPMCalculator() {
           >
             {bpm}
           </h1>
+          {detected !== null && (
+            <p style={{ color: "#181b20", marginTop: "-0.5rem", marginBottom: "1rem", fontSize: "0.95rem" }}>
+              Detected {detected.toFixed(1)} BPM
+              {[detected / 2, detected * 2].filter((v) => v >= 60 && v <= 200).length > 0 && (
+                <> · could also be {[detected / 2, detected * 2].filter((v) => v >= 60 && v <= 200).map((v) => Math.round(v)).join(" or ")} (half/double time)</>
+              )}
+            </p>
+          )}
             <button
             className="btn btn-primary w-1/2 m-auto"
             style={{
@@ -200,6 +194,7 @@ export default function BPMCalculator() {
                 {analyzing ? "Analyzing…" : <><FontAwesomeIcon icon={faArrowUpFromBracket} className="mr-2" /> Upload a song to detect BPM</>}
               </button>
               <input ref={fileRef} type="file" accept="audio/*" style={{ display: "none" }} onChange={(e) => handleUpload(e.target.files?.[0])} />
+              {uploadError && <p style={{ color: "#b91c1c", fontSize: "0.85rem", marginTop: "0.5rem" }}>{uploadError}</p>}
               <p style={{ color: "#181b20", fontSize: "0.8rem", marginTop: "0.5rem", opacity: 0.7 }}>Estimate — works best on beat-driven tracks.</p>
             </div>
         </div>
