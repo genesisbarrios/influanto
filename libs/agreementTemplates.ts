@@ -49,6 +49,22 @@ const EXCLUSIVE = "Exclusive License";
 const NON_EXCLUSIVE = "Non-Exclusive Beat License";
 const NON_EXCLUSIVE_UNLIMITED = "Non-Exclusive Unlimited Streams";
 
+// Work for Hire: the kind of work changes the fields and the rights wording.
+const WFH_SONGWRITING = "Songwriting";
+const WFH_BEATS = "Beats / production";
+const WFH_SESSION = "Session performance (vocals / instruments)";
+const WFH_OTHER = "Other (describe it)";
+const WRITING_SCOPES = ["Lyrics and melody (topline)", "Lyrics only", "Melody only", "Full song (lyrics, melody and music)"];
+const BEAT_FILES = ["WAV", "WAV + trackout stems", "WAV + stems + project files"];
+const scopeText = (scope?: string) => {
+  switch (scope) {
+    case "Lyrics only": return "the lyrics";
+    case "Melody only": return "the vocal melody (topline)";
+    case "Full song (lyrics, melody and music)": return "the complete song, including lyrics, melody and music";
+    default: return "the lyrics and vocal melody (topline)";
+  }
+};
+
 // Producer Agreement: the Artist loses the rights if the Master(s) aren't released in time.
 const releaseDeadline = (v: Record<string, string>) => {
   const y = (v.releaseYears || "").trim();
@@ -164,37 +180,75 @@ export const AGREEMENT_TEMPLATES: AgreementTemplate[] = [
   {
     id: "work-for-hire",
     name: "Work for Hire Agreement",
-    summary: "Hire someone (a musician, engineer, designer, videographer) for a project. You own everything they make for it.",
+    summary: "Hire someone to write songs, make beats, play or sing on a record, or do any other project work. You own everything they make for it, with no royalties or publishing owed.",
     inputs: [
       { key: "effectiveDate", label: "Effective date", type: "date", default: today() },
+      { key: "workType", label: "Type of work", type: "select", options: [WFH_SONGWRITING, WFH_BEATS, WFH_SESSION, WFH_OTHER], default: WFH_SONGWRITING },
       { key: "client", label: "Hiring party (legal name)", placeholder: "John Smith p/k/a Johnny", contact: true },
       { key: "contractor", label: "Contractor (legal name)", placeholder: "Alex Lee", contact: true },
-      { key: "work", label: "Description of the work", type: "textarea", placeholder: "Record guitar parts for the song \"Title\", including two takes per section." },
+      { key: "songs", label: "Song title(s)", placeholder: "Song title", showIf: { key: "workType", values: [WFH_SONGWRITING, WFH_BEATS, WFH_SESSION] } },
+      { key: "writingScope", label: "What they write", type: "select", options: WRITING_SCOPES, default: WRITING_SCOPES[0], showIf: { key: "workType", values: [WFH_SONGWRITING] } },
+      { key: "beatCount", label: "Number of beats", type: "number", placeholder: "1", default: "1", showIf: { key: "workType", values: [WFH_BEATS] } },
+      { key: "beatFiles", label: "Files delivered", type: "select", options: BEAT_FILES, default: BEAT_FILES[1], showIf: { key: "workType", values: [WFH_BEATS] } },
+      { key: "performance", label: "Performance", placeholder: "Lead vocals, guitar, background vocals...", showIf: { key: "workType", values: [WFH_SESSION] } },
+      { key: "work", label: "Description of the work", type: "textarea", placeholder: "Record guitar parts for the song \"Title\", including two takes per section.", showIf: { key: "workType", values: [WFH_OTHER] } },
+      { key: "details", label: "Extra details (optional)", type: "textarea", placeholder: "Genre, references, number of revisions, anything else agreed", showIf: { key: "workType", values: [WFH_SONGWRITING, WFH_BEATS, WFH_SESSION] } },
       { key: "deadline", label: "Deadline", type: "date" },
       { key: "fee", label: "Payment (USD)", type: "number", placeholder: "300" },
       { key: "paymentTerms", label: "Payment terms", placeholder: "50% upfront, 50% on delivery", default: "Paid in full within 7 days of delivery" },
-      { key: "credit", label: "Credit (optional)", placeholder: "Guitar by Alex Lee" },
+      { key: "credit", label: "Credit (optional)", placeholder: "Written by Alex Lee / Prod. by Alex Lee" },
       { key: "state", label: "Governing law (state/country)", placeholder: "Florida, USA" },
     ],
-    build: (v) => ({
-      title: "Work for Hire Agreement",
-      intro: `This Work for Hire Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "client")} (the "Client") and ${val(v, "contractor")} (the "Contractor").`,
-      sections: [
-        { heading: "1. Services", body: [`The Contractor will perform the following work for the Client: ${val(v, "work")} (the "Services"). Everything the Contractor creates in performing the Services, including recordings, compositions, artwork, footage, files, drafts and stems, is the "Work Product."`] },
-        { heading: "2. Deadline", body: [`The Contractor will deliver the Work Product on or before ${dateVal(v, "deadline")}, unless the Parties agree in writing to a different date. The Client may ask for reasonable revisions consistent with the description of the Services.`] },
-        { heading: "3. Payment", body: [`The Client will pay the Contractor ${money(v, "fee")} for the Services. Payment terms: ${val(v, "paymentTerms")}. This payment is the Contractor's full compensation for the Services and for all rights granted in this Agreement. No royalties, points or further payments are owed unless agreed in a separate signed writing.`] },
-        { heading: "4. Work Made for Hire", body: [`The Work Product is a "work made for hire" as defined in the U.S. Copyright Act, and the Client is its sole author and owner from the moment of creation. To the extent any Work Product is not a work made for hire, the Contractor hereby assigns to the Client all right, title and interest in it worldwide, including all copyrights, and waives any moral rights to the extent allowed by law. The Contractor will sign any further documents reasonably needed to confirm the Client's ownership.`] },
-        { heading: "5. Credit", body: [(v.credit || "").trim() ? `Where credits are given, the Client will make reasonable efforts to credit the Contractor as "${v.credit.trim()}". Failure to give credit is not a breach of this Agreement.` : `The Client may, but is not required to, credit the Contractor. Failure to give credit is not a breach of this Agreement.`] },
-        { heading: "6. Independent Contractor", body: [`The Contractor is an independent contractor, not an employee, partner or agent of the Client. The Contractor is responsible for their own taxes, equipment and expenses unless the Parties agree otherwise in writing.`] },
-        { heading: "7. Originality", body: [`The Contractor confirms the Work Product is original, does not include third-party material (including samples, stock footage or fonts) without the Client's written approval, and does not, to the Contractor's knowledge, infringe anyone's rights.`] },
-        { heading: "8. Confidentiality", body: [`The Contractor will keep unreleased music, plans and other non-public information received from the Client confidential, and will not share or release the Work Product without the Client's written permission. The Contractor may show the Work Product in a portfolio only after the Client has released it publicly.`] },
-        { heading: "9. General", body: [`This Agreement is governed by the laws of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
-      ],
-      parties: [
-        { role: "Client", name: (v.client || "").trim() },
-        { role: "Contractor", name: (v.contractor || "").trim() },
-      ],
-    }),
+    build: (v) => {
+      const type = v.workType || WFH_OTHER;
+      const songs = val(v, "songs");
+      const details = (v.details || "").trim();
+      const extra = details ? ` Additional details: ${details}${/[.!?]$/.test(details) ? "" : "."}` : "";
+      const n = Math.max(1, parseInt((v.beatCount || "").trim(), 10) || 1);
+      const beats = n === 1 ? "one (1) original instrumental (a \"beat\")" : `${n} original instrumentals ("beats")`;
+
+      let services: string;
+      let titleSuffix = "";
+      const typeSections: Section[] = [];
+      if (type === WFH_SONGWRITING) {
+        titleSuffix = " (Songwriting)";
+        services = `The Contractor will write ${scopeText(v.writingScope)} for the following song(s) for the Client: ${songs} (the "Composition(s)").${extra} Everything the Contractor creates in performing these services, including lyrics, melodies, music, demos, voice memos, drafts and alternate versions, is the "Work Product."`;
+        typeSections.push({ heading: "Songwriting and Publishing", body: [`The Client (or anyone the Client chooses) is the sole author and owner of the Composition(s), including 100% of the writer's share and the publisher's share. The Client may register the Composition(s) with any performing rights organization, publishing administrator, the Mechanical Licensing Collective and the U.S. Copyright Office without listing the Contractor as a writer. The Contractor will not register, claim or collect any share of the Composition(s), and will not use any part of the Work Product in another song or give it to anyone else.`] });
+      } else if (type === WFH_BEATS) {
+        titleSuffix = " (Beats)";
+        const files = v.beatFiles === BEAT_FILES[0] ? "a high-quality WAV file of each beat" : v.beatFiles === BEAT_FILES[2] ? "a high-quality WAV file of each beat, the separate trackout stems and the full project/session files" : "a high-quality WAV file of each beat and the separate trackout stems";
+        services = `The Contractor will produce ${beats} for the Client${(v.songs || "").trim() ? ` for the following song(s): ${songs}` : ""} and deliver ${files}.${extra} Everything the Contractor creates in performing these services, including the beats, their compositions and sound recordings, stems, project files, drafts and alternate versions, is the "Work Product."`;
+        typeSections.push({ heading: "Beats", body: [`The Client owns the beats exclusively, including both the musical composition and the sound recording of each one. The Contractor gets no producer royalty, points or publishing share, and the Client may register the beats and any songs made with them in the Client's name. The Contractor will not sell, lease or license the beats, or any version that is substantially similar, to anyone else, and will not register them with Content ID or any similar service. The Contractor keeps ownership of its own drum kits, presets and sound libraries used to make the beats, and grants the Client a perpetual, royalty-free license to use them as part of the beats.`] });
+      } else if (type === WFH_SESSION) {
+        titleSuffix = " (Session Performance)";
+        services = `The Contractor will record the following performance(s) for the Client: ${val(v, "performance")}, for the following song(s): ${songs}.${extra} Everything the Contractor records or creates in performing these services, including all takes, ad-libs, stems and files, is the "Work Product."`;
+        typeSections.push({ heading: "Performances", body: [`The Client may edit, mix, process, combine and use the Contractor's performances in any recording, video or other media, in whole or in part, without further approval or payment. The Client may use the Contractor's name and approved likeness and biography in credits and to promote the recordings. Unless the Parties agree otherwise in writing, the Contractor does not write any part of the Composition(s) and gets no writer's share. Nothing in this Agreement stops the Contractor from collecting payments that are owed directly to non-featured performers by law or by a collective (for example, through the AFM & SAG-AFTRA Fund).`] });
+      } else {
+        services = `The Contractor will perform the following work for the Client: ${val(v, "work")}. Everything the Contractor creates in performing these services, including recordings, compositions, artwork, footage, files, drafts and stems, is the "Work Product."`;
+      }
+
+      const sections: Section[] = [
+        { heading: "Services", body: [`${services} These services are the "Services."`] },
+        { heading: "Deadline", body: [`The Contractor will deliver the Work Product on or before ${dateVal(v, "deadline")}, unless the Parties agree in writing to a different date. The Client may ask for reasonable revisions consistent with the description of the Services.`] },
+        { heading: "Payment", body: [`The Client will pay the Contractor ${money(v, "fee")} for the Services. Payment terms: ${val(v, "paymentTerms")}. This payment is the Contractor's full compensation for the Services and for all rights granted in this Agreement. No royalties, points, publishing or further payments are owed unless agreed in a separate signed writing.`] },
+        { heading: "Work Made for Hire", body: [`The Work Product is a "work made for hire" as defined in the U.S. Copyright Act, and the Client is its sole author and owner from the moment of creation. To the extent any Work Product is not a work made for hire, the Contractor hereby assigns to the Client all right, title and interest in it worldwide, including all copyrights in both compositions and sound recordings, and waives any moral rights to the extent allowed by law. The Contractor will sign any further documents reasonably needed to confirm the Client's ownership, such as copyright or split registration forms.`] },
+        ...typeSections,
+        { heading: "Credit", body: [(v.credit || "").trim() ? `Where credits are given, the Client will make reasonable efforts to credit the Contractor as "${v.credit.trim()}". Failure to give credit is not a breach of this Agreement.` : `The Client may, but is not required to, credit the Contractor. Failure to give credit is not a breach of this Agreement.`] },
+        { heading: "Independent Contractor", body: [`The Contractor is an independent contractor, not an employee, partner or agent of the Client. The Contractor is responsible for their own taxes, equipment and expenses unless the Parties agree otherwise in writing.`] },
+        { heading: "Originality", body: [`The Contractor confirms the Work Product is original, does not include third-party material (including samples, interpolations, stock footage or fonts) without the Client's written approval, and does not, to the Contractor's knowledge, infringe anyone's rights.`] },
+        { heading: "Confidentiality", body: [`The Contractor will keep unreleased music, plans and other non-public information received from the Client confidential, and will not share or release the Work Product without the Client's written permission. The Contractor may show the Work Product in a portfolio only after the Client has released it publicly.`] },
+        { heading: "General", body: [`This Agreement is governed by the laws of ${val(v, "state")}. It is the entire agreement between the Parties about its subject and replaces any earlier understanding. Changes must be in writing and signed by both Parties. If any part is found unenforceable, the rest stays in effect. This Agreement may be signed electronically and in counterparts, each of which is an original.`] },
+      ];
+      return {
+        title: `Work for Hire Agreement${titleSuffix}`,
+        intro: `This Work for Hire Agreement (the "Agreement") is made as of ${dateVal(v, "effectiveDate")} (the "Effective Date") between ${val(v, "client")} (the "Client") and ${val(v, "contractor")} (the "Contractor"). The Client and the Contractor are each a "Party" and together the "Parties."`,
+        sections: sections.map((sec, i) => ({ ...sec, heading: `${i + 1}. ${sec.heading}` })),
+        parties: [
+          { role: "Client", name: (v.client || "").trim() },
+          { role: "Contractor", name: (v.contractor || "").trim() },
+        ],
+      };
+    },
   },
   {
     id: "mixing-mastering",
