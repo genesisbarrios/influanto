@@ -18,7 +18,8 @@ export const slotColor = (slot: number, ring: "major" | "minor" | "sig" = "major
 export const slotInk = (slot: number) => `hsl(${slotHue(slot)} 80% 38%)`;
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
-const pt = (r: number, deg: number) => [CX + r * Math.cos(rad(deg)), CY + r * Math.sin(rad(deg))] as const;
+// Rounded so server and client render identical numbers
+const pt = (r: number, deg: number) => [Math.round((CX + r * Math.cos(rad(deg))) * 100) / 100, Math.round((CY + r * Math.sin(rad(deg))) * 100) / 100] as const;
 
 function sector(r1: number, r2: number, a1: number, a2: number) {
   const [x1, y1] = pt(r2, a1), [x2, y2] = pt(r2, a2), [x3, y3] = pt(r1, a2), [x4, y4] = pt(r1, a1);

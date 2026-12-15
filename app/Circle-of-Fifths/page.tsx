@@ -4,7 +4,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ToolSeo from "@/components/ToolSeo";
 import ToolJoinSidebar, { useShowJoinSidebar, toolPaneClass } from "@/components/ToolJoinSidebar";
-import CircleWheel, { WHEEL, type WheelSelection, slotColor, slotInk } from "@/components/theory/CircleWheel";
+import CircleStage from "@/components/theory/CircleStage";
+import { WHEEL, type WheelSelection, slotColor, slotInk } from "@/components/theory/CircleWheel";
 import KeySignatureStaff from "@/components/theory/KeySignatureStaff";
 import CircleOfFifthsGuide from "@/components/theory/CircleOfFifthsGuide";
 import { pitchLabel } from "@/libs/musicTheory";
@@ -66,7 +67,7 @@ export default function CircleOfFifthsPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 items-start">
               <div>
-                <CircleWheel selected={sel} onSelect={select} center={hub} />
+                <CircleStage sel={sel} onSelect={select} hub={hub} />
                 <div className="flex justify-center gap-2 mt-4 flex-wrap">
                   <button onClick={() => step(-1)} className="btn btn-sm bg-white border-gray-300 text-gray-700 normal-case hover:bg-gray-100">← Counterclockwise · one more flat</button>
                   <button onClick={() => step(1)} className="btn btn-sm bg-white border-gray-300 text-gray-700 normal-case hover:bg-gray-100">Clockwise · one more sharp →</button>
