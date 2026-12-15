@@ -4,22 +4,23 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ToolSeo from "@/components/ToolSeo";
 import ToolJoinSidebar, { useShowJoinSidebar, toolPaneClass } from "@/components/ToolJoinSidebar";
-import Icon3D from "@/components/Icon3D";
+import Link from "next/link";
+import Icon3D, { type Icon3DName } from "@/components/Icon3D";
 import NoteReadingGame from "@/components/theory/NoteReadingGame";
 import PianoGame from "@/components/theory/PianoGame";
 
 type Game = "notes" | "piano";
 
-const GAMES: { id: Game; icon: "notebook" | "computer"; title: string; desc: string }[] = [
+const GAMES: { id: Game; icon: Icon3DName; title: string; desc: string }[] = [
   { id: "notes", icon: "notebook", title: "Note Reading", desc: "Read notes on the treble and bass clef. Easy, Medium and Hard add more and more ledger lines." },
-  { id: "piano", icon: "computer", title: "Piano", desc: "Find and name the keys, then build scales and chords and name chords by sight and sound." },
+  { id: "piano", icon: "piano", title: "Piano", desc: "Find and name the keys, then build scales and chords and name chords by sight and sound." },
 ];
 
-export default function MusicTheoryGames() {
+export default function LearnMusicTheory() {
   const showSidebar = useShowJoinSidebar();
   const [game, setGame] = useState<Game | null>(null);
 
-  // Deep links: /Music-Theory-Games?game=notes or ?game=piano
+  // Deep links: /Learn-Music-Theory?game=notes or ?game=piano
   useEffect(() => {
     const g = new URLSearchParams(window.location.search).get("game");
     if (g === "notes" || g === "piano") setGame(g);
@@ -40,8 +41,8 @@ export default function MusicTheoryGames() {
         <div className={toolPaneClass(showSidebar, "px-4 py-8 sm:p-8")}>
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-6">
-              <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">Music Theory Games</h1>
-              <p className="text-gray-500">Learn to read music and find your way around the piano, one quick round at a time.</p>
+              <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">Learn Music Theory</h1>
+              <p className="text-gray-500">Learn to read music, find your way around the piano and master the circle of fifths, one quick round at a time.</p>
             </div>
 
             {!game && (
@@ -54,6 +55,14 @@ export default function MusicTheoryGames() {
                     <p className="text-sm text-gray-500">{g.desc}</p>
                   </button>
                 ))}
+                <Link href="/Circle-of-Fifths"
+                  className="p-8 bg-white rounded-2xl border-2 border-gray-200 hover:border-blue-500 hover:shadow-md transition-all text-left sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4">
+                  <Icon3D name="circle-of-fifths" size={84} />
+                  <div>
+                    <h2 className="text-xl font-bold text-gray-900 mb-1">Circle of Fifths</h2>
+                    <p className="text-sm text-gray-500">An interactive, colorful circle of fifths: see and hear every key&apos;s signature, scale and chords, with an illustrated guide to how it works.</p>
+                  </div>
+                </Link>
               </div>
             )}
 
@@ -63,7 +72,7 @@ export default function MusicTheoryGames() {
         </div>
         <ToolJoinSidebar show={showSidebar} />
       </div>
-      <ToolSeo slug="Music-Theory-Games" />
+      <ToolSeo slug="Learn-Music-Theory" />
       <Footer />
     </>
   );

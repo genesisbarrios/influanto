@@ -32,6 +32,10 @@ const nextConfig = {
     ];
   },
   skipTrailingSlashRedirect: true,
+  async redirects() {
+    // Music Theory Games was renamed to Learn Music Theory
+    return [{ source: "/Music-Theory-Games", destination: "/Learn-Music-Theory", permanent: true }];
+  },
   async headers() {
     return [
       {

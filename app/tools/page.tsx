@@ -24,6 +24,7 @@ import {
   faFileVideo,
   faDownload,
   faGraduationCap,
+  faCircleNotch,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { YOUTUBE_DOWNLOADER_LIVE } from "@/libs/features";
@@ -106,11 +107,18 @@ const allTools: { title: string; description: string; href: string; icon: IconDe
     color: "#0369a1",
   },
   {
-    title: "Music Theory Games",
-    description: "Learn to read treble & bass clef, find piano keys, and build scales and chords.",
-    href: "/Music-Theory-Games",
+    title: "Learn Music Theory",
+    description: "Learn to read treble & bass clef, find piano keys, build scales and chords, and master the circle of fifths.",
+    href: "/Learn-Music-Theory",
     icon: faGraduationCap,
     color: "#1d4ed8",
+  },
+  {
+    title: "Circle of Fifths",
+    description: "Interactive circle of fifths: key signatures, scales and chords for every key, with a full guide.",
+    href: "/Circle-of-Fifths",
+    icon: faCircleNotch,
+    color: "#7c3aed",
   },
   {
     title: "WAV to MP3 Converter",

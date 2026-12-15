@@ -1,4 +1,4 @@
-// Music theory helpers for the Music Theory Games: correctly spelled notes,
+// Music theory helpers for Learn Music Theory: correctly spelled notes,
 // scales and chords (D major has F# and C#, F major has Bb), plus staff positions.
 
 export type Letter = "C" | "D" | "E" | "F" | "G" | "A" | "B";

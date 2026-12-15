@@ -3,13 +3,17 @@
 // multiply blending lets that disappear on tinted cards too.
 export type Icon3DName =
   | "bell" | "clock" | "computer" | "drum" | "file-text" | "flag" | "folder" | "headphone" | "link" | "mic" | "mobile"
-  | "notebook" | "pencil" | "picture" | "puzzle" | "rocket" | "shield" | "star" | "target" | "thumb-up" | "tools" | "zoom";
+  | "notebook" | "pencil" | "picture" | "puzzle" | "rocket" | "shield" | "star" | "target" | "thumb-up" | "tools" | "zoom"
+  | "piano" | "circle-of-fifths";
+
+// PNGs with real transparency (no white background to blend away)
+const PNG: Icon3DName[] = ["drum", "piano", "circle-of-fifths"];
 
 export default function Icon3D({ name, size = 64, className = "" }: { name: Icon3DName; size?: number; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/icons3d/${name}.${name === "drum" ? "png" : "webp"}`} alt="" width={size} height={size} loading="lazy" className={className}
-      style={{ width: size, height: size, mixBlendMode: "multiply", objectFit: "contain" }} />
+    <img src={`/icons3d/${name}.${PNG.includes(name) ? "png" : "webp"}`} alt="" width={size} height={size} loading="lazy" className={className}
+      style={{ width: size, height: size, mixBlendMode: name === "piano" || name === "circle-of-fifths" ? "normal" : "multiply", objectFit: "contain" }} />
   );
 }
 
@@ -21,7 +25,8 @@ export const TOOL_ICONS: Record<string, Icon3DName> = {
   "/Reverb-and-Delay-Calculator": "puzzle",
   "/Synthfluanto": "computer",
   "/Ear-Training": "headphone",
-  "/Music-Theory-Games": "notebook",
+  "/Learn-Music-Theory": "notebook",
+  "/Circle-of-Fifths": "circle-of-fifths",
   "/Tuner": "target",
   "/Metronome": "clock",
   "/LUFS-Meter": "mic",

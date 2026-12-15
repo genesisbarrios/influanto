@@ -1,4 +1,4 @@
-// Tiny piano-ish voice for the Music Theory Games (Web Audio, no samples).
+// Tiny piano-ish voice for Learn Music Theory (Web Audio, no samples).
 
 let ctx: AudioContext | null = null;
 

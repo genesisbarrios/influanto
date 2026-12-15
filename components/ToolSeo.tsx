@@ -415,10 +415,10 @@ export const TOOL_SEO: Record<string, ToolEntry> = {
     ],
   },
 
-  "Music-Theory-Games": {
-    name: "Music Theory Games",
-    appName: "Influanto Music Theory Games",
-    description: "Free music theory games: read treble and bass clef notes with ledger lines, find and name piano keys, and build scales and chords.",
+  "Learn-Music-Theory": {
+    name: "Learn Music Theory",
+    appName: "Influanto Learn Music Theory",
+    description: "Learn music theory free: read treble and bass clef notes with ledger lines, find and name piano keys, and build scales and chords.",
     category: "EducationalApplication",
     sections: [
       {
@@ -430,6 +430,7 @@ export const TOOL_SEO: Record<string, ToolEntry> = {
             <li><strong>Name the key:</strong> a key lights up and you name it.</li>
             <li><strong>Scales:</strong> tap every note of major, minor, harmonic minor and pentatonic scales.</li>
             <li><strong>Chords:</strong> build triads, sus chords and 7th chords on the keyboard, or name a chord you see and hear.</li>
+            <li><strong>Circle of fifths:</strong> explore every key&apos;s signature, scale and chords on the <A href="/Circle-of-Fifths">interactive circle of fifths</A>.</li>
           </ul>
         ),
       },
@@ -446,16 +447,37 @@ export const TOOL_SEO: Record<string, ToolEntry> = {
       },
     ],
     faqs: [
-      { q: "Are these music theory games free?", a: "Yes. All the games are free in your browser, with no app to download and no sign-up." },
+      { q: "Is Learn Music Theory free?", a: "Yes. All the games are free in your browser, with no app to download and no sign-up." },
       { q: "What are ledger lines?", a: "Short extra lines above or below the five-line staff for notes that are too high or too low to fit on it. Medium mode uses up to 2 ledger lines and Hard mode up to 4." },
       { q: "Can I answer with my computer keyboard?", a: "Yes. In note reading, type the letter (C, D, E, F, G, A or B) and press Enter to move on after a wrong answer." },
       { q: "Do I need to know piano to play?", a: "No. Start with Find the Note on Easy to learn the white keys, then move on to sharps and flats, scales and chords." },
       { q: "Is my score saved?", a: "Your best score for each game and difficulty is saved in your browser." },
     ],
     related: [
+      { href: "/Circle-of-Fifths", label: "Interactive circle of fifths" },
       { href: "/Ear-Training", label: "Ear training" },
       { href: "/Synthfluanto", label: "Online synthesizer" },
+      ALL_TOOLS,
+    ],
+  },
+
+  "Circle-of-Fifths": {
+    name: "Circle of Fifths",
+    appName: "Influanto Interactive Circle of Fifths",
+    description: "Free interactive circle of fifths: tap any key to see and hear its key signature, scale and chords, with an illustrated guide.",
+    category: "EducationalApplication",
+    faqs: [
+      { q: "What is the circle of fifths?", a: "A diagram of all 12 major keys arranged like a clock, with their relative minors inside. Each step clockwise goes up a perfect fifth and adds a sharp; each step counterclockwise goes down a fifth and adds a flat." },
+      { q: "How do I find a key signature with the circle of fifths?", a: "Count the steps from C at the top. Clockwise steps are sharps (G has 1, D has 2, A has 3) and counterclockwise steps are flats (F has 1, B♭ has 2, E♭ has 3). Sharps are always added in the order F C G D A E B and flats in the order B E A D G C F." },
+      { q: "How do I tell the key from a key signature?", a: "With sharps, go up a half step from the last sharp. With flats, the second-to-last flat is the key. One flat is F major, and no sharps or flats is C major or A minor." },
+      { q: "What is a relative minor?", a: "The minor key that shares a major key's key signature. It starts on the 6th note of the major scale, 3 half steps below the major key: A minor for C major, E minor for G major." },
+      { q: "How does the circle of fifths help with writing songs?", a: "A key's most common chords sit right next to it: the I, IV and V major chords on the outer ring and the ii, iii and vi minor chords inside them. Chord progressions that move counterclockwise, like vi–ii–V–I, sound like they resolve home." },
+      { q: "Is the circle of fifths the same as the circle of fourths?", a: "Yes, read the other way. Going counterclockwise each step is a fourth up (or a fifth down), so some musicians call it the circle of fourths." },
+    ],
+    related: [
+      { href: "/Learn-Music-Theory", label: "Learn music theory" },
       { href: "/Key-Finder", label: "Song key finder" },
+      { href: "/Ear-Training", label: "Ear training" },
       ALL_TOOLS,
     ],
   },
