@@ -415,6 +415,51 @@ export const TOOL_SEO: Record<string, ToolEntry> = {
     ],
   },
 
+  "Music-Theory-Games": {
+    name: "Music Theory Games",
+    appName: "Influanto Music Theory Games",
+    description: "Free music theory games: read treble and bass clef notes with ledger lines, find and name piano keys, and build scales and chords.",
+    category: "EducationalApplication",
+    sections: [
+      {
+        heading: "What You Can Practice",
+        body: (
+          <ul className="list-disc pl-6 space-y-1">
+            <li><strong>Note reading:</strong> name notes on the treble clef, the bass clef or both. Easy stays on the staff, Medium adds up to 2 ledger lines and Hard up to 4.</li>
+            <li><strong>Find the note:</strong> tap the piano key for a note name, from white keys up to exact octaves and enharmonic spellings like E♯ and C♭.</li>
+            <li><strong>Name the key:</strong> a key lights up and you name it.</li>
+            <li><strong>Scales:</strong> tap every note of major, minor, harmonic minor and pentatonic scales.</li>
+            <li><strong>Chords:</strong> build triads, sus chords and 7th chords on the keyboard, or name a chord you see and hear.</li>
+          </ul>
+        ),
+      },
+      {
+        heading: "How to Read Treble and Bass Clef Notes",
+        body: (
+          <p>
+            On the treble clef the lines from the bottom are E G B D F and the spaces spell F A C E. On the bass clef the lines are G B D F A and
+            the spaces are A C E G. Notes above or below the staff sit on short ledger lines; count up or down from the nearest note you know.
+            Middle C sits on one ledger line below the treble staff and one above the bass staff. When you can read notes, try{" "}
+            <A href="/Ear-Training">ear training</A> to hear them too.
+          </p>
+        ),
+      },
+    ],
+    faqs: [
+      { q: "Are these music theory games free?", a: "Yes. All the games are free in your browser, with no app to download and no sign-up." },
+      { q: "What are ledger lines?", a: "Short extra lines above or below the five-line staff for notes that are too high or too low to fit on it. Medium mode uses up to 2 ledger lines and Hard mode up to 4." },
+      { q: "Can I answer with my computer keyboard?", a: "Yes. In note reading, type the letter (C, D, E, F, G, A or B) and press Enter to move on after a wrong answer." },
+      { q: "Do I need to know piano to play?", a: "No. Start with Find the Note on Easy to learn the white keys, then move on to sharps and flats, scales and chords." },
+      { q: "Is my score saved?", a: "Your best score for each game and difficulty is saved in your browser." },
+    ],
+    related: [
+      { href: "/Ear-Training", label: "Ear training" },
+      { href: "/Synthfluanto", label: "Online synthesizer" },
+      { href: "/Key-Finder", label: "Song key finder" },
+      ALL_TOOLS,
+    ],
+  },
+
   "Synthfluanto": {
     name: "Synthfluanto",
     appName: "Synthfluanto Online Synthesizer",

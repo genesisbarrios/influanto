@@ -23,6 +23,7 @@ import {
   faFileAudio,
   faFileVideo,
   faDownload,
+  faGraduationCap,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { YOUTUBE_DOWNLOADER_LIVE } from "@/libs/features";
@@ -103,6 +104,13 @@ const allTools: { title: string; description: string; href: string; icon: IconDe
     href: "/LUFS-Meter",
     icon: faWaveSquare,
     color: "#0369a1",
+  },
+  {
+    title: "Music Theory Games",
+    description: "Learn to read treble & bass clef, find piano keys, and build scales and chords.",
+    href: "/Music-Theory-Games",
+    icon: faGraduationCap,
+    color: "#1d4ed8",
   },
   {
     title: "WAV to MP3 Converter",

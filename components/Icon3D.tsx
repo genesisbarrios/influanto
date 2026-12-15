@@ -21,6 +21,7 @@ export const TOOL_ICONS: Record<string, Icon3DName> = {
   "/Reverb-and-Delay-Calculator": "puzzle",
   "/Synthfluanto": "computer",
   "/Ear-Training": "headphone",
+  "/Music-Theory-Games": "notebook",
   "/Tuner": "target",
   "/Metronome": "clock",
   "/LUFS-Meter": "mic",
