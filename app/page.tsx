@@ -13,7 +13,7 @@ import { getSEOTags } from "@/libs/seo";
 export const metadata = getSEOTags({
   title: "Influanto — Link in Bio, Newsletter, Split Sheets & Producer Agreements",
   description:
-    "The all-in-one marketing platform for independent artists: link in bio, release pages, electronic press kits (EPK) with Meta Pixel tracking, newsletter and mailing list, split sheet generator, producer agreements and beat licenses, legal agreement templates, a PDF signer for e-signatures, QR codes, and a playlist curator contact tool. Free to start.",
+    "The all-in-one marketing platform for artists, musicians, and creators: link in bio, release pages, electronic press kits (EPK) with Meta Pixel tracking, newsletter and mailing list, split sheet generator, producer agreements and beat licenses, legal agreement templates, a PDF signer for e-signatures, QR codes, and a playlist curator contact tool. Free to start.",
   keywords: [
     "music marketing platform",
     "indie artist tools",

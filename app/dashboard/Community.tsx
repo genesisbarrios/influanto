@@ -81,7 +81,7 @@ const Community = () => {
         ogDescription.setAttribute('property', 'og:description');
         document.head.appendChild(ogDescription);
       }
-      ogDescription.setAttribute('content', 'The all in one music marketing tool.');
+      ogDescription.setAttribute('content', 'The all in one marketing platform for artists, musicians, and creators.');
 
       // Update twitter:title
       let twitterTitle = document.querySelector('meta[name="twitter:title"]');
@@ -99,7 +99,7 @@ const Community = () => {
         twitterDescription.setAttribute('name', 'twitter:description');
         document.head.appendChild(twitterDescription);
       }
-      twitterDescription.setAttribute('content', 'The all in one music marketing tool.');
+      twitterDescription.setAttribute('content', 'The all in one marketing platform for artists, musicians, and creators.');
     }, []);
 
   // Only offer categories that at least one visible user actually has,

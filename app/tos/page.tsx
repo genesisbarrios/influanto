@@ -55,7 +55,7 @@ const TOS = () => {
 
         <Section title="1. What influanto Is">
           <p>
-            influanto is an all-in-one marketing platform for artists and musicians. Depending on your plan,
+            influanto is an all-in-one marketing platform for artists, musicians, and creators. Depending on your plan,
             the Service may include: link-in-bio pages, release pages, QR code generation, split sheets,
             digital business cards, an outreach/newsletter tool for contacting fans and playlist curators,
             merch integration through a connected Printify store, and the ability to connect social media
