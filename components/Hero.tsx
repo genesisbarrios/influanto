@@ -11,7 +11,7 @@ const Hero = () => {
       <div data-reveal="left" className="flex flex-col gap-5 lg:gap-14 items-center justify-center text-center lg:text-left lg:items-start">
 
         <h1 className="font-extrabold text-3xl sm:text-4xl lg:text-6xl tracking-tight md:-mb-4">
-         The all in one marketing platform for artists and musicians.
+         The all in one marketing platform for artists, musicians, and creators.
         </h1>
         <p className="text-sm sm:text-base lg:text-lg opacity-80 leading-relaxed">
           <Link href="/link-in-bio" className="link link-hover">Link In Bio</Link>, Release Pages, Electronic Press Kits (EPK),{" "}
