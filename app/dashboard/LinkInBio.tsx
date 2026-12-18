@@ -566,10 +566,10 @@ const LinkInBio = () => {
 
   if (!isEditing) {
     return (
-      // Desktop: the Link in Bio card on the left, custom domain and analytics on the right
-      <div className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
+      // Desktop: analytics and custom domain on the left, the Link in Bio card on the right
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-6 lg:items-start">
         <div
-          className="dash-page lib-page mx-auto bg-white dash-card text-black"
+          className="dash-page lib-page mx-auto bg-white dash-card text-black lg:order-2"
           style={{
             width: "calc(100% - 16px)",
             fontFamily: linkInBio?.font || 'inherit',
@@ -770,22 +770,22 @@ const LinkInBio = () => {
           {alert && <div className="alert mt-5 w-full">{alert}</div>}
         </div>
 
-        <div className="min-w-0 space-y-4 mt-4 lg:mt-0">
-        {/* Custom domain (Pro), right under the Link in Bio card */}
-        <div
-          className="mx-auto dash-card text-black"
-          style={{ width: "calc(100% - 16px)", boxSizing: "border-box", backgroundColor: linkInBio?.cardBgColor || 'white', fontFamily: linkInBio?.font || 'inherit' }}
-        >
-          <CustomDomainCard hasAccess={!!user?.hasAccess} textColor={textColor} font={linkInBio?.font} />
-        </div>
-
-        {/* Analytics, under the custom domain card */}
+        <div className="min-w-0 space-y-4 mt-4 lg:mt-0 lg:order-1">
+        {/* Analytics on top */}
         <div
           className="mx-auto dash-card text-black"
           style={{ width: "calc(100% - 16px)", boxSizing: "border-box", backgroundColor: linkInBio?.cardBgColor || 'white', fontFamily: linkInBio?.font || 'inherit' }}
         >
           <h2 className="text-base sm:text-xl font-bold mb-1 leading-tight" style={{ color: textColor, fontFamily: linkInBio?.font || 'inherit' }}>Analytics</h2>
           <LinkInBioAnalytics />
+        </div>
+
+        {/* Custom domain (Pro), under analytics */}
+        <div
+          className="mx-auto dash-card text-black"
+          style={{ width: "calc(100% - 16px)", boxSizing: "border-box", backgroundColor: linkInBio?.cardBgColor || 'white', fontFamily: linkInBio?.font || 'inherit' }}
+        >
+          <CustomDomainCard hasAccess={!!user?.hasAccess} textColor={textColor} font={linkInBio?.font} />
         </div>
         </div>
       </div>
