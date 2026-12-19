@@ -6,7 +6,7 @@ import { normalizeUrl, normalizeBandcampLink, normalizeLinkedInHandle, normalize
 
 // Fields stored as full URLs (as opposed to bare handles like "instagram")
 // that need a scheme so the profile page's href works when clicked.
-const FULL_URL_FIELDS = new Set(["website", "facebook"]);
+const FULL_URL_FIELDS = new Set(["website", "facebook", "muso"]);
 
 export const dynamic = "force-dynamic";
 
@@ -100,6 +100,7 @@ export async function POST(req: Request) {
       ["pandora", "pandora"],
       ["youtubeMusic", "youtube_music"],
       ["bandcamp", "bandcamp"],
+      ["muso", "muso"],
       ["beatstars", "beatstars"],
       ["airbit", "airbit"],
       ["traktrain", "traktrain"],

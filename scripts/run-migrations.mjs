@@ -233,6 +233,8 @@ const migrations = [
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS beatstars TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS airbit TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS traktrain TEXT`,
+  // Muso.ai profile link (Profile → Listen → streaming links)
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS muso TEXT`,
 
   `CREATE TABLE IF NOT EXISTS document_signers (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

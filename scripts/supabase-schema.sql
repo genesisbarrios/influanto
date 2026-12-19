@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS users (
   deezer TEXT,
   pandora TEXT,
   bandcamp TEXT,
+  muso TEXT,
   youtube_music TEXT,
   patreon TEXT,
   substack TEXT,

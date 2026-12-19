@@ -809,6 +809,12 @@ const renderMerchSection = () => {
               <FontAwesomeIcon icon={faBandcamp} style={{ fontSize: "24px", color: PLATFORM_COLORS.bandcamp }} />
             </a>
           )}  
+          {user?.muso && (
+            <a href={normalizeUrl(user.muso)} target="_blank" rel="noopener noreferrer" title="Muso" style={{ display: "inline-flex", alignItems: "center" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/muso.png" alt="Muso" style={{ width: 24, height: 24, objectFit: "contain", borderRadius: "20%" }} />
+            </a>
+          )}
           {user && (Object.keys(BEAT_STORES) as BeatStore[]).map((k) => user[k] ? (
             <a key={k} href={normalizeUrl(user[k])} target="_blank" rel="noopener noreferrer" title={BEAT_STORES[k].name} style={{ display: "inline-flex", alignItems: "center" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

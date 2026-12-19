@@ -427,6 +427,8 @@ return (
           {user.deezer && <a href={"https://deezer.com/" + user.deezer } target="_blank" style={{color:PLATFORM_COLORS.deezer}}><FontAwesomeIcon icon={faDeezer} /></a>}
           {user.pandora && <a href={"https://pandora.com/" + user.pandora } target="_blank" style={{color:"darkblue", display:"inline-flex", alignItems:"center"}}><img src="/pandora.png" style={{width:"1em", height:"1em", objectFit:"contain"}}/></a>}
           {user.bandcamp && <a href={normalizeUrl(user.bandcamp)} target="_blank" style={{color:PLATFORM_COLORS.bandcamp}}><FontAwesomeIcon icon={faBandcamp} /></a>}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {user.muso && <a href={normalizeUrl(user.muso)} target="_blank" rel="noopener noreferrer" title="Muso" style={{display:"inline-flex", alignItems:"center"}}><img src="/muso.png" alt="Muso" style={{width:"1em", height:"1em", objectFit:"contain", borderRadius:"20%"}}/></a>}
           {(Object.keys(BEAT_STORES) as BeatStore[]).map((k) => user[k] ? (
             <a key={k} href={normalizeUrl(user[k])} target="_blank" rel="noopener noreferrer" title={BEAT_STORES[k].name} style={{display:"inline-flex", alignItems:"center"}}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

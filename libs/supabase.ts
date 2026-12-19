@@ -68,6 +68,7 @@ export function mapUser(row: any) {
     deezer: row.deezer,
     pandora: row.pandora,
     bandcamp: row.bandcamp,
+    muso: row.muso,
     beatstars: row.beatstars,
     airbit: row.airbit,
     traktrain: row.traktrain,

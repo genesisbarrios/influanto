@@ -19,6 +19,7 @@ export function profileStreamingLinks(user: any): { name: string; url: string }[
     ["Pandora", user.pandora, (v) => `https://pandora.com/${v}`],
     ["Bandcamp", user.bandcamp, (v) => normalizeUrl(v)],
     ["Sound.xyz", user.soundxyz, (v) => `https://sound.xyz/${v}`],
+    ["Muso", user.muso, (v) => normalizeUrl(v)],
   ];
   // Profile fields hold IDs/handles, but tolerate a full URL pasted in
   return links

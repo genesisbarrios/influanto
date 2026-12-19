@@ -80,6 +80,7 @@ const Profile =  () => {
   const [pandora, setPandora] = useState("");
   const [youtubeMusic, setYouTubeMusic] = useState("");
   const [bandcamp, setBandcamp] = useState("");
+  const [muso, setMuso] = useState("");
   // beat stores (shown to producers): BeatStars, Airbit, TrakTrain
   const [beatStores, setBeatStores] = useState<Record<BeatStore, string>>({ beatstars: "", airbit: "", traktrain: "" });
   const [displayEmail, setDisplayEmail] = useState(Boolean);
@@ -636,6 +637,17 @@ const handleAmazonMusicChange = (e: any) => {
   }
 };
 
+const handleMusoChange = (e: any) => {
+  const newValue = e.target.value;
+  setMuso(newValue);
+  // A Muso.ai profile link, e.g. https://muso.ai/s/... or muso.ai/profile/...
+  if (newValue && (/\s/.test(newValue) || !/muso\.ai/i.test(newValue))) {
+    setAlertt("Paste your Muso.ai profile link (muso.ai/...).");
+  } else {
+    setAlertt("");
+  }
+};
+
 const handleBandcampChange = (e: any) => {
   const newValue = e.target.value;
   // Always update the state
@@ -747,6 +759,7 @@ const handleYouTubeMusicChange = (e: any) => {
       setPandora(data.pandora);
       setYouTubeMusic(data.youtubeMusic);
       setBandcamp(data.bandcamp);
+      setMuso(data.muso || "");
       setBeatStores({ beatstars: data.beatstars || "", airbit: data.airbit || "", traktrain: data.traktrain || "" });
       setMetaPixelId(data.metaPixelId || "");
       setNewsletterStyle(data.newsletterStyle && typeof data.newsletterStyle === "object" ? data.newsletterStyle : {});
@@ -910,6 +923,7 @@ const handleYouTubeMusicChange = (e: any) => {
       if (pandora !== undefined && pandora !== null) formData.append("pandora", pandora);
       if (youtubeMusic !== undefined && youtubeMusic !== null) formData.append("youtubeMusic", youtubeMusic);
       if (bandcamp !== undefined && bandcamp !== null) formData.append("bandcamp", bandcamp);
+      if (muso !== undefined && muso !== null) formData.append("muso", muso);
       (Object.keys(beatStores) as BeatStore[]).forEach((k) => { if (beatStores[k]) formData.append(k, beatStores[k]); });
 
       // Only append the image if one is set
@@ -1101,6 +1115,8 @@ const handleYouTubeMusicChange = (e: any) => {
             {user.deezer && <a href={"https://deezer.com/" + user.deezer } target="_blank" style={{marginRight:"10px", color:"purple"}}><FontAwesomeIcon icon={faDeezer} /></a>}
             {user.pandora && <a href={"https://pandora.com/" + user.pandora } target="_blank" style={{marginRight:"10px", color:"darkblue", display:"inline-block"}}><img src="/pandora.png" width={16}/></a>}
             {user.bandcamp && <a href={normalizeUrl(user.bandcamp)} target="_blank" style={{marginRight:"10px", color:"lightblue"}}><FontAwesomeIcon icon={faBandcamp} /></a>}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {user.muso && <a href={normalizeUrl(user.muso)} target="_blank" rel="noopener noreferrer" title="Muso" style={{marginRight:"10px", display:"inline-flex", alignItems:"center"}}><img src="/muso.png" alt="Muso" style={{width:"1em", height:"1em", objectFit:"contain", borderRadius:"20%"}} /></a>}
             {(Object.keys(BEAT_STORES) as BeatStore[]).map((k) => user[k] ? (
               <a key={k} href={normalizeUrl(user[k])} target="_blank" title={BEAT_STORES[k].name} style={{marginRight:"10px", display:"inline-flex", alignItems:"center"}}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1744,6 +1760,10 @@ const handleYouTubeMusicChange = (e: any) => {
               <div className="mb-2">
                 <label style={{display:"block"}}>Deezer</label>
                 <input type="text" className="input w-full" placeholder="Artist ID" value={deezer || ""} onChange={(e) => handleDeezerChange(e)} />
+              </div>
+              <div className="mb-2">
+                <label style={{display:"block"}}>Muso.ai Profile Link</label>
+                <input type="text" className="input w-full" placeholder="https://muso.ai/s/..." value={muso || ""} onChange={(e) => handleMusoChange(e)} />
               </div>
             </div>
             {/* Beat stores: for producers (or anyone who already added one) */}
