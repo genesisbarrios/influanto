@@ -27,6 +27,7 @@ import {
   faHandshake,
   faStar,
   faNewspaper,
+  faHeadphones,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
@@ -61,6 +62,7 @@ const TEMPLATES: { key: string; icon: IconDefinition; label: string; desc: strin
   { key: "venue_booking", icon: faHandshake, label: "Venue Booking", desc: "Pitch yourself to a venue or talent buyer" },
   { key: "opportunity", icon: faStar, label: "Opportunity", desc: "Apply for festivals, showcases, sync & brand deals" },
   { key: "press_pitch", icon: faNewspaper, label: "Press Pitch", desc: "Pitch your release to blogs, writers & radio" },
+  { key: "playlist_pitch", icon: faHeadphones, label: "Playlist Pitch", desc: "Pitch a track to playlist curators" },
 ];
 
 const TEMPLATE_SEED: Record<string, { title: string; subject: string; description: string }> = {
@@ -87,6 +89,11 @@ const TEMPLATE_SEED: Record<string, { title: string; subject: string; descriptio
     title: "{artist}: [Release Title]",
     subject: "Premiere / feature pitch: {artist}, \"[Release Title]\" out [Release Date]",
     description: "Hi [Writer's Name],\n\nI'm {artist}, a [genre] artist from [City]. I loved your piece on [Article or Artist they covered] and thought my new [single / EP / album] \"[Release Title]\", out [Release Date], could be a good fit for [Publication].\n\n[The story: what the release is about and why it matters to you, in two or three sentences.]\n\n[Highlights: streams, press, playlists, notable shows.]\n\nA private listening link, press photos and my EPK are linked below. I'm happy to do an interview or offer an exclusive premiere.\n\nThanks for listening,\n{artist}\n[Phone / email]",
+  },
+  playlist_pitch: {
+    title: "{artist}: [Track Title]",
+    subject: "Playlist submission: \"[Track Title]\" by {artist}",
+    description: "Hi [Curator's Name],\n\nI'm {artist}, a [genre] artist from [City]. I've been listening to [Playlist Name] and I think my track \"[Track Title]\" would fit right in next to [Similar Artist or Song on the playlist].\n\n[About the track: the mood, the sound, and what it's about, in one or two sentences.]\n\n[Release date, or \"out now\"]. [Highlights: streams, playlists it's already on, press.]\n\nThe track is linked below. Thank you for taking the time to listen!\n\n{artist}\n[Phone / email]",
   },
 };
 
@@ -645,7 +652,7 @@ export default function Outreach() {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Description</label>
-              <textarea className="textarea textarea-bordered w-full" rows={nl.template === "venue_booking" || nl.template === "opportunity" || nl.template === "press_pitch" ? 14 : 4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
+              <textarea className="textarea textarea-bordered w-full" rows={nl.template === "venue_booking" || nl.template === "opportunity" || nl.template === "press_pitch" || nl.template === "playlist_pitch" ? 14 : 4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
             </div>
             {(nl.template === "song_release" || nl.template === "album_release" || nl.template === "music_video_release") && (
               <div>
