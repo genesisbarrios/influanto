@@ -28,6 +28,7 @@ import {
   faStar,
   faNewspaper,
   faHeadphones,
+  faRadio,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
@@ -61,8 +62,9 @@ const TEMPLATES: { key: string; icon: IconDefinition; label: string; desc: strin
   { key: "show_announcement", icon: faTicket, label: "Show", desc: "Tell your fans about a live show" },
   { key: "venue_booking", icon: faHandshake, label: "Venue Booking", desc: "Pitch yourself to a venue or talent buyer" },
   { key: "opportunity", icon: faStar, label: "Opportunity", desc: "Apply for festivals, showcases, sync & brand deals" },
-  { key: "press_pitch", icon: faNewspaper, label: "Press Pitch", desc: "Pitch your release to blogs, writers & radio" },
+  { key: "press_pitch", icon: faNewspaper, label: "Press Pitch", desc: "Pitch your release to blogs & writers" },
   { key: "playlist_pitch", icon: faHeadphones, label: "Playlist Pitch", desc: "Pitch a track to playlist curators" },
+  { key: "radio_pitch", icon: faRadio, label: "Radio Pitch", desc: "Pitch a track to radio stations & DJs" },
 ];
 
 const TEMPLATE_SEED: Record<string, { title: string; subject: string; description: string }> = {
@@ -94,6 +96,11 @@ const TEMPLATE_SEED: Record<string, { title: string; subject: string; descriptio
     title: "{artist}: [Track Title]",
     subject: "Playlist submission: \"[Track Title]\" by {artist}",
     description: "Hi [Curator's Name],\n\nI'm {artist}, a [genre] artist from [City]. I've been listening to [Playlist Name] and I think my track \"[Track Title]\" would fit right in next to [Similar Artist or Song on the playlist].\n\n[About the track: the mood, the sound, and what it's about, in one or two sentences.]\n\n[Release date, or \"out now\"]. [Highlights: streams, playlists it's already on, press.]\n\nThe track is linked below. Thank you for taking the time to listen!\n\n{artist}\n[Phone / email]",
+  },
+  radio_pitch: {
+    title: "{artist}: [Track Title]",
+    subject: "For airplay consideration: \"[Track Title]\" by {artist}",
+    description: "Hi [Music Director's or DJ's Name],\n\nI'm {artist}, a [genre] artist from [City]. I've been listening to [Show or Station Name] and I'd love for you to consider my track \"[Track Title]\" for airplay.\n\n[About the track: the mood, the sound, and what it's about, in one or two sentences.]\n\nRelease date: [Release date, or \"out now\"]\nRun time: [Run time]\nClean version: [Yes / No]\n\n[Highlights: streams, other stations playing it, press, local shows.]\n\nA download link for the broadcast-quality file is below. I'm happy to do an interview or record a station ID.\n\nThank you for supporting independent music,\n{artist}\n[Phone / email]",
   },
 };
 
@@ -652,7 +659,7 @@ export default function Outreach() {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Description</label>
-              <textarea className="textarea textarea-bordered w-full" rows={nl.template === "venue_booking" || nl.template === "opportunity" || nl.template === "press_pitch" || nl.template === "playlist_pitch" ? 14 : 4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
+              <textarea className="textarea textarea-bordered w-full" rows={nl.template === "venue_booking" || nl.template === "opportunity" || nl.template === "press_pitch" || nl.template === "playlist_pitch" || nl.template === "radio_pitch" ? 14 : 4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
             </div>
             {(nl.template === "song_release" || nl.template === "album_release" || nl.template === "music_video_release") && (
               <div>
