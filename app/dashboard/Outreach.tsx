@@ -26,6 +26,7 @@ import {
   faTicket,
   faHandshake,
   faStar,
+  faNewspaper,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
@@ -59,6 +60,7 @@ const TEMPLATES: { key: string; icon: IconDefinition; label: string; desc: strin
   { key: "show_announcement", icon: faTicket, label: "Show", desc: "Tell your fans about a live show" },
   { key: "venue_booking", icon: faHandshake, label: "Venue Booking", desc: "Pitch yourself to a venue or talent buyer" },
   { key: "opportunity", icon: faStar, label: "Opportunity", desc: "Apply for festivals, showcases, sync & brand deals" },
+  { key: "press_pitch", icon: faNewspaper, label: "Press Pitch", desc: "Pitch your release to blogs, writers & radio" },
 ];
 
 const TEMPLATE_SEED: Record<string, { title: string; subject: string; description: string }> = {
@@ -80,6 +82,11 @@ const TEMPLATE_SEED: Record<string, { title: string; subject: string; descriptio
     title: "Submission: [Opportunity Name]",
     subject: "Submission for [Opportunity Name]: {artist}",
     description: "Hi [Name],\n\nI'm {artist}, a [genre] artist from [City], and I'd love to be considered for [Opportunity Name].\n\n[Why you're a good fit: your sound, your audience, recent releases or shows.]\n\n[Highlights: streams, press, notable shows or placements.]\n\nMy EPK and music are linked below. Happy to send anything else you need.\n\nThank you,\n{artist}\n[Phone / email]",
+  },
+  press_pitch: {
+    title: "{artist}: [Release Title]",
+    subject: "Premiere / feature pitch: {artist}, \"[Release Title]\" out [Release Date]",
+    description: "Hi [Writer's Name],\n\nI'm {artist}, a [genre] artist from [City]. I loved your piece on [Article or Artist they covered] and thought my new [single / EP / album] \"[Release Title]\", out [Release Date], could be a good fit for [Publication].\n\n[The story: what the release is about and why it matters to you, in two or three sentences.]\n\n[Highlights: streams, press, playlists, notable shows.]\n\nA private listening link, press photos and my EPK are linked below. I'm happy to do an interview or offer an exclusive premiere.\n\nThanks for listening,\n{artist}\n[Phone / email]",
   },
 };
 
@@ -638,7 +645,7 @@ export default function Outreach() {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Description</label>
-              <textarea className="textarea textarea-bordered w-full" rows={nl.template === "venue_booking" || nl.template === "opportunity" ? 14 : 4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
+              <textarea className="textarea textarea-bordered w-full" rows={nl.template === "venue_booking" || nl.template === "opportunity" || nl.template === "press_pitch" ? 14 : 4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
             </div>
             {(nl.template === "song_release" || nl.template === "album_release" || nl.template === "music_video_release") && (
               <div>
