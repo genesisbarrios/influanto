@@ -23,6 +23,9 @@ import {
   faXmark,
   faCartShopping,
   faBullhorn,
+  faTicket,
+  faHandshake,
+  faStar,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
@@ -53,6 +56,9 @@ const TEMPLATES: { key: string; icon: IconDefinition; label: string; desc: strin
   { key: "song_release", icon: faMusic, label: "Song", desc: "Announce a new single" },
   { key: "album_release", icon: faCompactDisc, label: "Album", desc: "Announce a new album" },
   { key: "music_video_release", icon: faClapperboard, label: "Music Video", desc: "Announce a new video" },
+  { key: "show_announcement", icon: faTicket, label: "Show", desc: "Tell your fans about a live show" },
+  { key: "venue_booking", icon: faHandshake, label: "Venue Booking", desc: "Pitch yourself to a venue or talent buyer" },
+  { key: "opportunity", icon: faStar, label: "Opportunity", desc: "Apply for festivals, showcases, sync & brand deals" },
 ];
 
 const TEMPLATE_SEED: Record<string, { title: string; subject: string; description: string }> = {
@@ -60,15 +66,35 @@ const TEMPLATE_SEED: Record<string, { title: string; subject: string; descriptio
   song_release: { title: "My New Single is Out Now", subject: "🎵 New single out now!", description: "I just released a new song — give it a listen and let me know what you think!" },
   album_release: { title: "My New Album Has Arrived", subject: "💿 My new album is here!", description: "My new album is finally out. Stream it now on your favorite platform." },
   music_video_release: { title: "Watch My New Music Video", subject: "🎬 New music video!", description: "I just dropped a brand new music video — watch it now!" },
+  show_announcement: {
+    title: "I'm Playing Live",
+    subject: "🎤 Come see me live in [City] on [Date]",
+    description: "I'm playing [Venue Name] in [City] on [Date]. Doors open at [Time].\n\nTickets are on sale now. Grab yours with the link below, I'd love to see you there!",
+  },
+  venue_booking: {
+    title: "Booking Inquiry",
+    subject: "Booking inquiry: {artist} at [Venue Name]",
+    description: "Hi [Booker's Name],\n\nI'm {artist}, a [genre] artist based in [City]. I'd love to play [Venue Name] and I'm available on [dates].\n\n[One or two highlights: streams, past shows, press.]\n\nI can bring around [expected draw] people and I'll promote the show to my fans and mailing list. My EPK, music and a live performance video are linked below.\n\nThanks for your time, I look forward to hearing from you.\n\n{artist}\n[Phone / email]",
+  },
+  opportunity: {
+    title: "Submission: [Opportunity Name]",
+    subject: "Submission for [Opportunity Name]: {artist}",
+    description: "Hi [Name],\n\nI'm {artist}, a [genre] artist from [City], and I'd love to be considered for [Opportunity Name].\n\n[Why you're a good fit: your sound, your audience, recent releases or shows.]\n\n[Highlights: streams, press, notable shows or placements.]\n\nMy EPK and music are linked below. Happy to send anything else you need.\n\nThank you,\n{artist}\n[Phone / email]",
+  },
 };
 
-const blankNewsletter = (template: string): Partial<Newsletter> => {
+// Seed text can say {artist}; it's swapped for the artist's name when the template is picked.
+// Anything else in [brackets] is for the artist to fill in before sending.
+const PLACEHOLDER_RE = /\[[^\]\n]{1,60}\]/;
+
+const blankNewsletter = (template: string, artistName = ""): Partial<Newsletter> => {
   const seed = TEMPLATE_SEED[template] ?? TEMPLATE_SEED.blank;
+  const fill = (t: string) => t.replace(/\{artist\}/g, artistName.trim() || "[Your Artist Name]");
   return {
     template,
-    title: seed.title,
-    subject: seed.subject,
-    description: seed.description,
+    title: fill(seed.title),
+    subject: fill(seed.subject),
+    description: fill(seed.description),
     image: "",
     links: template === "blank" ? [] : [{ name: "", url: "" }],
     bgColor: "#0f0f12",
@@ -314,6 +340,8 @@ export default function Outreach() {
 
   const handleSave = async () => {
     if (!nl.title?.trim()) { setAlert("Give your newsletter a title"); return; }
+    if ([nl.title, nl.subject, nl.description].some(t => PLACEHOLDER_RE.test(t || "")) &&
+        !confirm("Your email still has [bracketed] placeholders to fill in. Save anyway?")) return;
     setIsLoading(true);
     try {
       const payload = {
@@ -389,7 +417,7 @@ export default function Outreach() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
           {TEMPLATES.map(t => (
             <button key={t.key}
-              onClick={() => { setEditing(blankNewsletter(t.key)); setView("form"); setAlert(""); }}
+              onClick={() => { setEditing(blankNewsletter(t.key, user?.name || "")); setView("form"); setAlert(""); }}
               className="text-left border border-gray-200 rounded-xl p-4 hover:border-indigo-400 hover:bg-indigo-50 transition-colors">
               <div className="text-3xl mb-2 text-indigo-500"><FontAwesomeIcon icon={t.icon} /></div>
               <div className="font-semibold">{t.label}</div>
@@ -610,7 +638,7 @@ export default function Outreach() {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Description</label>
-              <textarea className="textarea textarea-bordered w-full" rows={4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
+              <textarea className="textarea textarea-bordered w-full" rows={nl.template === "venue_booking" || nl.template === "opportunity" ? 14 : 4} placeholder="Tell your fans what's new…" value={nl.description ?? ""} onChange={e => setNl({ description: e.target.value })} />
             </div>
             {(nl.template === "song_release" || nl.template === "album_release" || nl.template === "music_video_release") && (
               <div>

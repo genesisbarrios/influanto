@@ -71,6 +71,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
   song_release: "🎵 New Song",
   album_release: "💿 New Album",
   music_video_release: "🎬 New Music Video",
+  show_announcement: "🎤 Live Show",
 };
 
 const SOCIAL_META: Record<keyof SocialLinks, { label: string; icon: string }> = {
