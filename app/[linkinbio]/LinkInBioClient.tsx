@@ -346,6 +346,9 @@ return (
         )}
 
         {/* Social media links */}
+        {["instagram", "tiktok", "twitter", "facebook", "youtube", "telegram", "linkedin", "github", "patreon", "substack"].some(k => user[k]) && (
+          <h3 className="mt-5" style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>Follow</h3>
+        )}
         <div
           style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}
           onClick={(e) => {
@@ -383,7 +386,7 @@ return (
         </div>
 
         {/* Music platforms */}
-        {user.spotify && <h3 className="mt-5" style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>Listen</h3>}
+        {(["spotify", "appleMusic", "tidal", "youtubeMusic", "amazonMusic", "soundcloud", "deezer", "pandora", "bandcamp", "muso", "soundxyz", ...Object.keys(BEAT_STORES)].some(k => user[k])) && <h3 className="mt-5" style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>Listen</h3>}
         <div
           className="text-base flex flex-wrap items-center justify-center gap-x-2 gap-y-1"
           style={{ fontFamily: font || 'inherit', color: textColor || "#333333", marginBottom:"28px" }}
