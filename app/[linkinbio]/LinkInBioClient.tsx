@@ -135,7 +135,8 @@ useEffect(() => {
         setTextColor(data.linkInBio?.textColor);
         setLinksColor(data.linkInBio?.linksColor);
         setAutoplayUrl(data.linkInBio?.autoplayUrl || "");
-        setLinks(data.linkInBio?.links);
+        // A user who hasn't set up Link in Bio yet has no linkInBio row, so links is missing
+        setLinks(Array.isArray(data.linkInBio?.links) ? data.linkInBio.links : []);
         
         // Set premium styling options
         setCardBgColor(data.linkInBio?.cardBgColor);
