@@ -330,7 +330,7 @@ return (
                 
         <p style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>{user.name}</p>
 
-        <p className="text-sm sm:text-base" style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>{user.bio}</p>
+        <p className="text-[0.74375rem] leading-[1.0625rem] sm:text-[0.85rem] sm:leading-[1.275rem]" style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>{user.bio}</p>
 
         {(user.location || user.website) && (
           <p className="flex flex-wrap items-center justify-center" style={{ gap: "10px", fontFamily: font || 'inherit', color: textColor || "#333333" }}>
