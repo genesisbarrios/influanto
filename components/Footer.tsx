@@ -3,6 +3,8 @@ import Image from "next/image";
 import config from "@/config";
 import logo from "@/app/icon.png";
 import AdSlot from "@/components/AdSlot";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faInstagram, faXTwitter, faTiktok } from "@fortawesome/free-brands-svg-icons";
 
 // Add the Footer to the bottom of your landing page and more.
 // The support link is connected to the config.js file. If there's no config.mailgun.supportEmail, the link won't be displayed.
@@ -128,13 +130,16 @@ const Footer = () => {
               </div>
 
               <div className="flex flex-col justify-center items-center md:items-start gap-2 mb-10 text-sm">
-                <Link href="https://instagram.com/_influanto" target="_blank" className="link link-hover">
-                 Instagram
+                <Link href="https://instagram.com/_influanto" target="_blank" className="link link-hover inline-flex items-center gap-2">
+                  <FontAwesomeIcon icon={faInstagram} className="w-4 h-4" aria-hidden="true" />
+                  Instagram
                 </Link>
-                <Link href="https://X.com/_influanto" target="_blank" className="link link-hover">
+                <Link href="https://X.com/_influanto" target="_blank" className="link link-hover inline-flex items-center gap-2">
+                  <FontAwesomeIcon icon={faXTwitter} className="w-4 h-4" aria-hidden="true" />
                   Twitter(X)
                 </Link>
-                <Link href="https://Tiktok.com/@_influanto" target="_blank" className="link link-hover">
+                <Link href="https://Tiktok.com/@_influanto" target="_blank" className="link link-hover inline-flex items-center gap-2">
+                  <FontAwesomeIcon icon={faTiktok} className="w-4 h-4" aria-hidden="true" />
                   TikTok
                 </Link>
               </div>
