@@ -329,14 +329,15 @@ return (
         />
                 
         <p style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>{user.name}</p>
+
+        <p className="text-sm sm:text-base" style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>{user.bio}</p>
+
         {(user.location || user.website) && (
           <p className="flex flex-wrap items-center justify-center" style={{ gap: "10px", fontFamily: font || 'inherit', color: textColor || "#333333" }}>
             {user.location && <span><FontAwesomeIcon icon={faLocation} color={linksColor} className='mr-2'/>{user.location}</span>}
             {user.website && <a href={normalizeUrl(user.website)} target="_blank" style={{ color: textColor || "#333333" }}><FontAwesomeIcon icon={faGlobe} color={linksColor} /> Website</a>}
           </p>
         )}
-
-        <p className="text-sm sm:text-base" style={{ fontFamily: font || 'inherit', color: textColor || "#333333" }}>{user.bio}</p>
 
         {user.epkUrl && (
           <p className="flex flex-wrap items-center justify-center gap-x-4" style={{ marginBottom:"2%", fontFamily: font || 'inherit', color: textColor || "#333333" }}>
