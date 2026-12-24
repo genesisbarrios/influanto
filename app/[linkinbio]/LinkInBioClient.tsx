@@ -367,13 +367,14 @@ return (
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: 15,
-                height: 15,
+                width: '1em',
+                height: '1em',
+                verticalAlign: '-0.125em',
                 borderRadius: '50%',
                 backgroundColor: '#fff',
                 boxSizing: 'border-box'
               }}>
-                <FontAwesomeIcon icon={faPatreon} color="black" />
+                <FontAwesomeIcon icon={faPatreon} color="black" style={{ fontSize: '0.6em' }} />
               </span>
             </a>
           )}
