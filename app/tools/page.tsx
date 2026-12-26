@@ -40,7 +40,7 @@ const faMetronome = {
   icon: [512, 512, [], "", "M200 32H312L448 448H64Z M224 80L148 400H364L288 80Z M244 368L318 112L342 119L268 375Z M290 190L338 204L326 246L278 232Z M40 448H472V480H40Z"],
 } as unknown as IconDefinition;
 
-// Desktop shows 4 per row, so rows are: tools 1-4, 5-8 (synth, ear training, tuner, metronome), 9+ (LUFS meter first)
+// Desktop shows 4 per row, so rows are: tools 1-4, 5-8 (synth, ear training, learn music theory, metronome), 9+ (LUFS meter first)
 const allTools: { title: string; description: string; href: string; icon: IconDefinition; color: string }[] = [
   {
     title: "Split Sheet Generator",
@@ -85,11 +85,11 @@ const allTools: { title: string; description: string; href: string; icon: IconDe
     color: "#0ea5e9",
   },
   {
-    title: "Chromatic Tuner",
-    description: "Tune guitar, bass, violin, or any instrument with your mic.",
-    href: "/Tuner",
-    icon: faGuitar,
-    color: "#1e3a8a",
+    title: "Learn Music Theory",
+    description: "Learn to read treble & bass clef, find piano keys, build scales and chords, and master the circle of fifths.",
+    href: "/Learn-Music-Theory",
+    icon: faGraduationCap,
+    color: "#1d4ed8",
   },
   {
     title: "Metronome",
@@ -106,11 +106,11 @@ const allTools: { title: string; description: string; href: string; icon: IconDe
     color: "#0369a1",
   },
   {
-    title: "Learn Music Theory",
-    description: "Learn to read treble & bass clef, find piano keys, build scales and chords, and master the circle of fifths.",
-    href: "/Learn-Music-Theory",
-    icon: faGraduationCap,
-    color: "#1d4ed8",
+    title: "Chromatic Tuner",
+    description: "Tune guitar, bass, violin, or any instrument with your mic.",
+    href: "/Tuner",
+    icon: faGuitar,
+    color: "#1e3a8a",
   },
   {
     title: "WAV to MP3 Converter",
