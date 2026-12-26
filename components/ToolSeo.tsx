@@ -130,6 +130,34 @@ export const TOOL_SEO: Record<string, ToolEntry> = {
     ],
   },
 
+  "GIF-Maker": {
+    name: "GIF Maker",
+    appName: "Influanto GIF Maker",
+    description: "Free GIF maker: turn a picture, several pictures or a video into a GIF, with 3D spin, flip and rock animations, captions, filters and transparent backgrounds. Runs in the browser with no upload.",
+    sections: [
+      {
+        heading: "How to Make a GIF",
+        body: steps([
+          "Pick Image to GIF, Images to GIF or Video to GIF, then drop in your picture, pictures or video.",
+          "Choose an animation like 360° Spin, Coin Flip or Rock, and set the width, speed, background, filter and an optional caption. The preview updates as you go.",
+          "Click Make GIF, check the result and download it.",
+        ]),
+      },
+    ],
+    faqs: [
+      { q: "Is this GIF maker free?", a: "Yes. It's free with no sign-up and no watermark." },
+      { q: "Are my pictures and videos uploaded?", a: "No. The GIF is made in your browser, so your files never leave your device." },
+      { q: "How do I make a spinning GIF of my cover art or logo?", a: "Use Image to GIF, drop in the picture and choose 360° Spin. You can add a different picture for the back, and turn on a transparent background for logos." },
+      { q: "Can I turn a video into a GIF?", a: "Yes. Choose Video to GIF, drop in an MP4, MOV or WebM, set the start and end of the clip (up to 20 seconds), the frame rate and speed, and download. Reverse and boomerang are built in." },
+      { q: "How do I make my GIF smaller?", a: "Lower the width, use fewer frames or a lower frame rate, or shorten the clip. Each of those cuts the file size a lot." },
+    ],
+    related: [
+      { href: "/MP4-to-MOV", label: "MP4 to MOV converter" },
+      { href: "/Image-Privacy", label: "Remove photo location data" },
+      ALL_TOOLS,
+    ],
+  },
+
   "MP4-to-MOV": {
     name: "MP4 to MOV Converter",
     appName: "Influanto MP4 to MOV Converter",

@@ -22,6 +22,7 @@ import {
   faWaveSquare,
   faFileAudio,
   faFileVideo,
+  faFilm,
   faDownload,
   faGraduationCap,
 } from "@fortawesome/free-solid-svg-icons";
@@ -125,6 +126,13 @@ const allTools: { title: string; description: string; href: string; icon: IconDe
     href: "/MP4-to-MOV",
     icon: faFileVideo,
     color: "#60a5fa",
+  },
+  {
+    title: "GIF Maker",
+    description: "Turn a picture or video into a GIF. Spin, flip and rock your cover art in 3D and add a caption.",
+    href: "/GIF-Maker",
+    icon: faFilm,
+    color: "#2563eb",
   },
   {
     title: "YouTube Downloader",
